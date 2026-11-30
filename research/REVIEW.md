@@ -17,7 +17,7 @@ cost, the ladder and assignment.
 **Recommendation:** check the `pairs` list in particular. The top weights are
 string/comment = 3 and comment/code = 3. Is anything missing that has bitten you in practice?
 
-## 2. Hue assignment: habit vs optimisation (H10)
+## 2. Hue assignment: habit vs optimization (H10)
 
 - **Mode B (habit):** hues follow common conventions (values green-ish, definitions blue-ish), so meanings carry over between themes.
 - **Mode A:** gives the loudest accent to the family that most needs salience.
@@ -28,7 +28,7 @@ On v2.1 they tie on every metric (C1 −0.46 vs −0.44, same confusion cost). H
 
 ## 3. Reserving the error hue
 
-Reserving red (and any colour with the same hue name) for diagnostics follows the
+Reserving red (and any color with the same hue name) for diagnostics follows the
 evidence that a pop-out cue works only while it stays rare. The cost: the share of palettes
 that can carry all 4 loud families falls from 80% to 68%. Losses are
 ladder-ordered: *meta* (decorators and macros) goes first, then *exit*. Definitions keep bold
@@ -46,10 +46,10 @@ palette (a stratified random sample: dark/light × low/mid/high capacity). The c
 - Do quiet strings read as strings at a glance, without shouting?
 - Are dim comments comfortable to read? Tokyo-night-storm is a known bad case, because its fg is low-contrast.
 - Should comments be italic? This is the only place italic is allowed. Default: off.
-- Does anything look *wrong*, such as a role in a surprising colour? That usually means a selector bug.
+- Does anything look *wrong*, such as a role in a surprising color? That usually means a selector bug.
 
 Don't vote on which column is prettiest. Preference doesn't track performance (Beelders;
-Feigenspan): people consistently prefer more colour.
+Feigenspan): people consistently prefer more color.
 
 ## 5. Timed search test (optional, ~10 min)
 

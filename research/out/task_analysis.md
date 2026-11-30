@@ -20,4 +20,4 @@ Source: `out/task_results.json` (raw) and `out/task_results.csv` (derived). Desi
 - **No learning effect:** Spearman ρ(trial order, time) = 0.01.
 - **Not statistically significant:** one subject and 9 blocks; Friedman p = 0.22 on IES and
   0.053 on raw speed. Treat this as a sanity check: nothing contradicts the parse-load
-  metric, and accuracy favours reader.
+  metric, and accuracy favors reader.

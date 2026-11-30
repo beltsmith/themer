@@ -1,7 +1,7 @@
-"""Colour metric library for the palette harness (00-framework.md §1.3, notes/03 "Recommended metrics").
+"""Color metric library for the palette harness (00-framework.md §1.3, notes/03 "Recommended metrics").
 
 All inputs are sRGB hex strings ('#rrggbb'). Everything is cached by hex, so repeated
-calls are cheap. Run `uv run --with coloraide python harness/colour.py` for the self-tests
+calls are cheap. Run `uv run --with coloraide python harness/color.py` for the self-tests
 (values checked against notes/03).
 
 Checks implemented (IDs from notes/03 "Checks and thresholds"):
@@ -11,10 +11,10 @@ Checks implemented (IDs from notes/03 "Checks and thresholds"):
   D4 hue carries meaning          C_ok >= .04 (meaningful) / >= .06 (reliably nameable)
   L1-L4                           APCA |Lc| tiers, see lc_tier()
 
-Hue names: OKLCH hue bins anchored on the basic colour terms of notes/03 §5 (centres
+Hue names: OKLCH hue bins anchored on the basic color terms of notes/03 §5 (centers
 red 25, orange 55, yellow 95, green 140, cyan 195, blue 250, purple 305, pink 345).
-Boundaries were placed between those centres and calibrated so that named reference
-colours fall where their names say (computed in OKLCH with coloraide 8.13.1):
+Boundaries were placed between those centers and calibrated so that named reference
+colors fall where their names say (computed in OKLCH with coloraide 8.13.1):
   pink   [335, 12)   #ff0080 h=2.5, Solarized magenta h=355.9, Dracula pink h=346.8
   red    [12, 37)    #ff0000 h=29.2, Solarized red h=27.1, Dracula red h=24.4
   orange [37, 75)    Solarized orange h=39.5, #ff8000 h=53, #ffa500 h=70.7
@@ -25,7 +25,7 @@ colours fall where their names say (computed in OKLCH with coloraide 8.13.1):
   purple [275, 335)  Solarized violet h=279.1, Dracula purple h=301.9, #ff00ff h=328.4
   brown  = orange/yellow hue (37 <= h < 116) with L_ok < 0.50 (Berlin & Kay brown is
            dark orange/yellow; XKCD 'brown' #653700 has L_ok 0.386, 'tan' 0.776)
-  grey   = C_ok < 0.04 (D4: hue below text-size chroma threshold)
+  gray   = C_ok < 0.04 (D4: hue below text-size chroma threshold)
 Cyan and yellow are narrow and blue is wide, as notes/03 §5 says.
 """
 from __future__ import annotations
@@ -134,14 +134,14 @@ HUE_BINS = [  # (upper bound exclusive, name), walked in order from 12
     (37, 'red'), (75, 'orange'), (116, 'yellow'), (175, 'green'),
     (225, 'cyan'), (275, 'blue'), (335, 'purple'),
 ]
-GREY_C = 0.04   # D4 meaningful
+GRAY_C = 0.04   # D4 meaningful
 NAME_C = 0.06   # D4 reliably nameable / accent threshold
 BROWN_L = 0.50
 
 
 def hue_name_lch(L: float, C: float, h: float) -> str:
-    if C < GREY_C:
-        return 'grey'
+    if C < GRAY_C:
+        return 'gray'
     h = h % 360
     if h >= 335 or h < 12:
         return 'pink'
@@ -182,9 +182,9 @@ def d1_tier(a: str, b: str) -> str:
 @lru_cache(maxsize=None)
 def d2(a: str, b: str, level: str = 'floor', strict_name: bool = False) -> bool:
     """Categorically different: D1 and (hue-name differs or |dL_ok| >= 0.12).
-    Hue name is 'grey' below C 0.04, so grey-vs-chromatic counts as a name difference.
+    Hue name is 'gray' below C 0.04, so gray-vs-chromatic counts as a name difference.
     strict_name (draft-2 spec fix (a), used for distinct hue FAMILIES): the hue name must differ;
-    a lightness difference alone does not make two colours different families."""
+    a lightness difference alone does not make two colors different families."""
     if not d1(a, b, level):
         return False
     if hue_name(a) != hue_name(b):
@@ -209,7 +209,7 @@ def d3(a: str, b: str) -> bool:
 
 
 def d4(hx: str, reliable: bool = False) -> bool:
-    return oklch(hx)[1] >= (NAME_C if reliable else GREY_C)
+    return oklch(hx)[1] >= (NAME_C if reliable else GRAY_C)
 
 
 # ---------------------------------------------------------------- L checks
@@ -418,13 +418,13 @@ def _selftest():
     # hue names
     names = {'#ff0000': 'red', '#cb4b16': 'orange', '#b58900': 'yellow', '#859900': 'green',
              '#2aa198': 'cyan', '#268bd2': 'blue', '#6c71c4': 'purple', '#d33682': 'pink',
-             '#653700': 'brown', '#808080': 'grey', '#81a2be': 'blue', '#b294bb': 'purple'}
+             '#653700': 'brown', '#808080': 'gray', '#81a2be': 'blue', '#b294bb': 'purple'}
     for hx, want in names.items():
         got = hue_name(hx)
         good = got == want
         ok &= good
         print(f"{'ok ' if good else 'BAD'} hue_name {hx}: {got} (want {want})")
-    # D2 / D3 behaviour
+    # D2 / D3 behavior
     for a, b, want in [('#81a2be', '#b294bb', True), ('#ff5555', '#ff6e6e', False)]:
         got = d2(a, b)
         ok &= got == want

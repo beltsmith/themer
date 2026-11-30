@@ -400,8 +400,8 @@
   "fg_limited": false,
   "strings_quiet": "",
   "beacon_coverage": 0.4857142857142857,
-  "coloured_ink": 0.201859,
-  "coloured_ink_by_family": {
+  "colored_ink": 0.201859,
+  "colored_ink_by_family": {
    "definition": 0.010620000000000001,
    "value": 0.191239,
    "oddball": 0.0

@@ -9,10 +9,10 @@ Interpretation choices (flagged in the reports as spec issues where relevant):
     (the v1 YAML comment says the opposite; 00-framework §4's order meta -> exit -> prose ->
     definition only matches ascending rank). Draft 2 sets (landmark, hybrid) use `keep`: HIGHER =
     kept longer, i.e. also ascending = dropped first. drop_order() handles both.
-  * Draft 2 sets are recognised by a `loud` tier (is_v2). Their tiers, in ascending salience, are
+  * Draft 2 sets are recognized by a `loud` tier (is_v2). Their tiers, in ascending salience, are
     faded < dim < default < quiet < loud < strong < popout. A family's quiet roles follow
     `quiet_fallback` (else default, NOT `fallback`) when the family is dropped.
-  * A dropped family's roles follow `fallback`: {family: g} -> recolour with g (chained if g is
+  * A dropped family's roles follow `fallback`: {family: g} -> recolor with g (chained if g is
     also dropped); {family: null, tier: T, slant: S} -> default hue, tier T, slant S, variant
     removed. A family without a fallback (oddball) keeps its tier with default hue.
   * Overlay roles (mod.*) are excluded from pair analyses.
@@ -154,7 +154,7 @@ def effective_styles(s, kept=None, order_dropped=None):
             qfb = fams.get(fam, {}).get('quiet_fallback')
             fam = None
             if st.get('tier') == 'quiet':
-                # quiet roles: `quiet_fallback`, else default (same rule as a failed quiet colour). Without this,
+                # quiet roles: `quiet_fallback`, else default (same rule as a failed quiet color). Without this,
                 # hybrid's quiet definition use sites would inherit `fallback: strong` and turn bold.
                 # Draft 2.1: {tier: quiet, family: any_kept, else: default} = borrow the quiet tint of any kept
                 # family's accent (the mapper picks it); `else` when no family is kept. Never dim.

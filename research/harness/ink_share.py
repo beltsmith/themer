@@ -52,7 +52,7 @@ ROLE = {
 
 
 def role(name):
-    """Definition/use grouping that also harmonises naming differences between
+    """Definition/use grouping that also harmonizes naming differences between
     languages' queries (e.g. C/Go use @property where others use @variable.member)."""
     return ROLE.get(name, top(name))
 
@@ -70,7 +70,7 @@ class Acc:
         self.n_files = 0
 
 
-def analyse_file(lang, src, acc):
+def analyze_file(lang, src, acc):
     _, names, owner = highlight.paint(lang, src)
     names = ["default" if n == "none" else n for n in names]
     n = len(src)
@@ -135,7 +135,7 @@ def analyse_file(lang, src, acc):
     acc.n_files += 1
 
 
-def summarise(acc, lv):
+def summarize(acc, lv):
     rows = {}
     names = set(acc.chars[lv]) | set(acc.tokens[lv])
     for nm in names:
@@ -169,7 +169,7 @@ def main():
         errors = 0
         for f in info["files"]:
             src = (CORPUS / f["repo"] / f["path"]).read_bytes()
-            analyse_file(lang, src, acc)
+            analyze_file(lang, src, acc)
         # parse-error rate (rough grammar-fit check)
         for f in info["files"][:50]:
             src = (CORPUS / f["repo"] / f["path"]).read_bytes()
@@ -181,7 +181,7 @@ def main():
                               nonws_chars=acc.n_chars, tokens=acc.n_tokens,
                               screens=len(acc.screens["top"]))
         accs[lang] = acc
-        per_lang[lang] = {lv: summarise(acc, lv) for lv in LEVELS}
+        per_lang[lang] = {lv: summarize(acc, lv) for lv in LEVELS}
         print(f"{lang:11s} files={acc.n_files} lines={acc.n_lines} chars={acc.n_chars} "
               f"tokens={acc.n_tokens} default={per_lang[lang]['top'].get('default', {}).get('char_share', 0):.3f} "
               f"parse_err={errors}/50", flush=True)

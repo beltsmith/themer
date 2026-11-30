@@ -1,7 +1,7 @@
 # 02 — Taxonomies crosswalk: token roles and design vocabulary
 
 Researched 2026-10-23. Sources were fetched or read from local installs: Emacs 31.1 `font-lock.el`/`treesit.el`, Neovim 0.12.5 `:h treesitter-highlight-groups`, `:h group-name`, `:h lsp-semantic-highlight`, and Pygments `token.STANDARD_TYPES`. The full source list is at the end.
-This note is descriptive. It does not judge which theme colours anything which way.
+This note is descriptive. It does not judge which theme colors anything which way.
 
 ---
 
@@ -157,7 +157,7 @@ Legend: `—` means the system has no distinct name for the concept, so it falls
 - **TextMate "(common)" cells** are de-facto conventions from widely used grammars (VS Code built-ins, Sublime's later scope naming guide). They are not part of the original 11-root list. TextMate's own list covers only `keyword.control`, `keyword.operator`, `keyword.other`, `storage.type` and `storage.modifier` for keywords.
 - **The Vim `Label` group** describes `case`/`default`, not goto labels. That differs from every other system.
 - **Vim `Statement`/`Keyword`.** `Statement` is the preferred group, and `Keyword` is a minor group for "any other keyword".
-- **Vim `Include`** sits under `PreProc`, so `import` in modern languages gets preprocessor colouring by default. Neovim itself links `@keyword.import` → `Include`.
+- **Vim `Include`** sits under `PreProc`, so `import` in modern languages gets preprocessor coloring by default. Neovim itself links `@keyword.import` → `Include`.
 - **Emacs `doc-face` inherits `string-face`.** This reflects Lisp docstrings: docs are treated as a kind of string, while most other systems treat them as a kind of comment.
 - **Emacs function-call and variable-use faces.** `font-lock-function-call-face` inherits `function-name-face`, and `variable-use` inherits `variable-name`. A theme that does nothing therefore keeps the pre-29 look. The use/call split is opt-in.
 
@@ -254,7 +254,7 @@ Older systems name **what a thing is** (kind). Newer systems also name **how thi
 8. **Constructor** is its own kind only in tree-sitter and Helix.
 9. **Unused** is a diagnostic tag in LSP (`DiagnosticTag.Unnecessary`), not a token modifier. Helix puts it under `comment.unused`, which implies "dim like a comment".
 10. **Keys in data literals** (JSON keys) are `property` in nvim, a `support.type.property-name` hack in TM, and `Name.Tag` in Pygments' JSON lexer.
-11. **Error tokens** are lexical (`invalid.illegal`, `Error`) in older systems. Newer systems drop them in favour of diagnostics, which are a separate overlay layer (underline/undercurl) rather than token colour.
+11. **Error tokens** are lexical (`invalid.illegal`, `Error`) in older systems. Newer systems drop them in favor of diagnostics, which are a separate overlay layer (underline/undercurl) rather than token color.
 12. **base16's assignments carry history** rather than semantics.
     - `entity.other.inherited-class` → base0B (green, same as strings).
     - Variables and tags → base08 (red, same as diff-deleted).
@@ -264,7 +264,7 @@ Older systems name **what a thing is** (kind). Newer systems also name **how thi
 
 ### 7. Palette-level role systems (the other half of the problem)
 
-These describe **colours by their job in the UI**, not tokens by syntax. They supply the vocabulary for the palette side of a pattern.
+These describe **colors by their job in the UI**, not tokens by syntax. They supply the vocabulary for the palette side of a pattern.
 
 - **base16** (`styling.md`).
   - base00–07: a monotone ramp. 00 = default background, 01 = lighter background (status bars, line numbers), 02 = selection background, 03 = comments/invisibles/line highlight, 04 = dark fg (status bars), 05 = default fg/caret/delimiters/operators, 06 = light fg, 07 = light bg.
@@ -279,12 +279,12 @@ These describe **colours by their job in the UI**, not tokens by syntax. They su
   - 0 black, 1 **red** = error/deleted/failure, 2 **green** = success/added/passed, 3 **yellow** = warning/modified, 4 **blue** = info/directories/links, 5 **magenta** = misc (gcc uses it for warnings), 6 **cyan** = notes/hints/symlinks, 7 white = default fg.
   - 8–15 are "bright" variants, which historically doubled as **bold**. That is a salience coupling: bold and bright were the same signal.
   - Background, foreground and cursor are separate, non-indexed roles.
-- **Material Design 3 colour roles.**
-  - Accent families: `primary`, `secondary`, `tertiary`. Each has `on-X` (content colour drawn **on** X), `X-container` (lower-emphasis fill), `on-X-container`, and `X-fixed`/`X-fixed-dim`/`on-X-fixed(-variant)` (the same in light and dark).
+- **Material Design 3 color roles.**
+  - Accent families: `primary`, `secondary`, `tertiary`. Each has `on-X` (content color drawn **on** X), `X-container` (lower-emphasis fill), `on-X-container`, and `X-fixed`/`X-fixed-dim`/`on-X-fixed(-variant)` (the same in light and dark).
   - Status: `error`, `on-error`, `error-container`, `on-error-container`.
   - Neutrals: `surface`, `on-surface`, `on-surface-variant`, `surface-dim`, `surface-bright`, and `surface-container-{lowest,low,,high,highest}` (tonal elevation steps).
   - Lines and the rest: `outline` (borders) and `outline-variant` (decorative dividers); `inverse-surface`, `inverse-on-surface`, `inverse-primary`; `scrim`, `shadow`, `background`/`on-background` (legacy).
-  - Roles map to **tones** (0–100 lightness, HCT) of key-colour tonal palettes. Roles are named by **function and pairing**, not hue.
+  - Roles map to **tones** (0–100 lightness, HCT) of key-color tonal palettes. Roles are named by **function and pairing**, not hue.
 - **W3C DTCG Design Tokens Format Module** (2025.10 report; current draft dated 2026-09-08).
   - A token is "information associated with a human readable name, at minimum a name/value pair". It has `$value`, `$type`, and an optional `$description`.
   - **Groups** hold tokens. **Aliases/references** (`{group.token}`) let a semantic token point to a primitive one.
@@ -300,7 +300,7 @@ Each term gives its source and the definition as used there. Where usage varies,
 
 | Term | Source(s) | Definition |
 |---|---|---|
-| **Token** | Lexing/compilers; Pygments; LSP; DTCG | (1) Lexical: a classified span of source text. Pygments yields `(tokentype, value)`. (2) LSP: a classified span with one type and n modifiers. (3) DTCG: a *design token*, a named value such as a colour or dimension. → Use "syntax token" and "design token" to avoid the clash. |
+| **Token** | Lexing/compilers; Pygments; LSP; DTCG | (1) Lexical: a classified span of source text. Pygments yields `(tokentype, value)`. (2) LSP: a classified span with one type and n modifiers. (3) DTCG: a *design token*, a named value such as a color or dimension. → Use "syntax token" and "design token" to avoid the clash. |
 | **Token type** | Pygments, LSP | The class of a token. In LSP it is mutually exclusive per token; in Pygments it is hierarchical. |
 | **Modifier** (token modifier) | LSP 3.16+ | An orthogonal boolean fact attached to a token, encoded as a bit flag, combinable (declaration, definition, readonly, static, deprecated, abstract, async, modification, documentation, defaultLibrary). Not the same as the LSP *type* `modifier` (a keyword like `static`), nor TextMate `storage.modifier`. |
 | **Scope** | TextMate, Sublime, VS Code, Helix | A dotted hierarchical name assigned by a grammar to a span. Scopes nest, so a span has a *scope stack*. Themes match with *scope selectors* (prefix and descendant). |
@@ -317,25 +317,25 @@ Each term gives its source and the definition as used there. Where usage varies,
 | **Reference / use / call** | Emacs 29 (`*-use-face`, `function-call-face`), tree-sitter (`.call`) | A non-binding occurrence of a name. |
 | **Builtin / default library / support** | ts `.builtin`; LSP `defaultLibrary`; TM `support`; Emacs `builtin-face`; Pygments `Name.Builtin` | Provided by the language or stdlib rather than the user's code. → Split *language-intrinsic* (`self`, `true`) from *library-provided* (`print`, `Vec`). |
 | **Readonly / constant** | LSP modifier `readonly`; kind `constant` elsewhere | A binding that cannot be reassigned. Systems disagree on whether this is a kind or a modifier (see b§4). |
-| **Meta scope** | TextMate `meta.*` | A structural scope that marks a larger region (function body, call, class) and is not usually coloured itself. It enables context selectors. |
+| **Meta scope** | TextMate `meta.*` | A structural scope that marks a larger region (function body, call, class) and is not usually colored itself. It enables context selectors. |
 | **Injection** | tree-sitter; TextMate | One language embedded in another (regex in a string, SQL in a string, code in markdown). |
-| **Palette** | General; base16 | The finite set of colour values a theme draws from, usually named by slot or hue and with no syntax meaning. |
-| **Slot** | base16/base24 | A numbered palette position (`base00`–`base0F`, `base10`–`base17`) with *guidelines*, not rules, for what it colours. |
+| **Palette** | General; base16 | The finite set of color values a theme draws from, usually named by slot or hue and with no syntax meaning. |
+| **Slot** | base16/base24 | A numbered palette position (`base00`–`base0F`, `base10`–`base17`) with *guidelines*, not rules, for what it colors. |
 | **Ramp / scale** | base16 (00–07), M3 tonal palettes, Radix 1–12 | An ordered lightness sequence of one hue, or of neutrals. |
-| **Tone / tonal palette** | Material 3 (HCT) | A lightness step (0–100) of a key colour. Roles are assigned to tones. |
-| **Colour role** | Material 3 | A named *function* a colour serves in the UI (`primary`, `on-surface`, `outline`), independent of its value. It is resolved to a tone per light or dark scheme. |
-| **On-colour** (`on-X`) | Material 3 | The content (text/icon) colour designed to sit **on** role X with guaranteed contrast. → For syntax, every token colour is effectively "on-surface". |
+| **Tone / tonal palette** | Material 3 (HCT) | A lightness step (0–100) of a key color. Roles are assigned to tones. |
+| **Color role** | Material 3 | A named *function* a color serves in the UI (`primary`, `on-surface`, `outline`), independent of its value. It is resolved to a tone per light or dark scheme. |
+| **On-color** (`on-X`) | Material 3 | The content (text/icon) color designed to sit **on** role X with guaranteed contrast. → For syntax, every token color is effectively "on-surface". |
 | **Surface** | Material 3; general UI | A background plane that content sits on. M3 has graded `surface-container-lowest…highest` for elevation. → Editor bg, gutter, popups, status line. |
 | **Container** | Material 3 | A lower-emphasis fill version of an accent role, used behind content (`primary-container`). |
-| **Accent** | General UI; base16 (08–0F informally); M3 ("accent colors" = primary/secondary/tertiary) | A chromatic colour used for emphasis, as opposed to the neutral ramp. |
-| **Neutral** | M3, base16 00–07 | Low-chroma colours for surfaces, default text and de-emphasised text (comments). |
-| **Semantic colour / semantic token** | Design-systems practice (DTCG aliases; Primer, Radix, etc.) | A design token named by purpose (`fg.muted`, `danger`) that aliases a primitive (`gray.500`). Distinct from LSP "semantic tokens". |
+| **Accent** | General UI; base16 (08–0F informally); M3 ("accent colors" = primary/secondary/tertiary) | A chromatic color used for emphasis, as opposed to the neutral ramp. |
+| **Neutral** | M3, base16 00–07 | Low-chroma colors for surfaces, default text and de-emphasized text (comments). |
+| **Semantic color / semantic token** | Design-systems practice (DTCG aliases; Primer, Radix, etc.) | A design token named by purpose (`fg.muted`, `danger`) that aliases a primitive (`gray.500`). Distinct from LSP "semantic tokens". |
 | **Primitive (base/global) token** | Design-systems practice | A raw value named by appearance (`blue.600`), with no purpose implied. |
 | **Alias / reference** | DTCG | A token whose `$value` points to another token (`{color.blue.600}`), which creates the primitive → semantic → component layers. |
-| **Status / feedback colours** | M3 (`error`), ANSI conventions, diagnostics (error/warning/info/hint) | Colours reserved for state signals: error = red, warning = yellow (or magenta in gcc), info = blue, success/added = green, hint = cyan. |
-| **Diagnostic** | LSP | A server-reported problem with severity (Error, Warning, Information, Hint) and tags (`Unnecessary`, `Deprecated`). It is usually rendered as an underline or overlay, not as token colour. |
+| **Status / feedback colors** | M3 (`error`), ANSI conventions, diagnostics (error/warning/info/hint) | Colors reserved for state signals: error = red, warning = yellow (or magenta in gcc), info = blue, success/added = green, hint = cyan. |
+| **Diagnostic** | LSP | A server-reported problem with severity (Error, Warning, Information, Hint) and tags (`Unnecessary`, `Deprecated`). It is usually rendered as an underline or overlay, not as token color. |
 | **Salience** | Perceptual psychology / visualization (Itti & Koch saliency; "visual salience" in information design) | How strongly an element draws attention relative to its surroundings. It is driven by contrast in luminance, chroma, hue, weight and size. No editor taxonomy names it; Emacs decoration levels and ANSI bright=bold are implicit uses. → The project's axis for "how loud" a role is, independent of "which hue". |
-| **Emphasis / weight** | Typography; Pygments `Generic.Emph`/`Strong`; M3 "high/medium/low emphasis" text | Typographic signalling (bold, italic) or contrast tiers. M3 uses emphasis levels for text on surfaces. |
+| **Emphasis / weight** | Typography; Pygments `Generic.Emph`/`Strong`; M3 "high/medium/low emphasis" text | Typographic signaling (bold, italic) or contrast tiers. M3 uses emphasis levels for text on surfaces. |
 | **Invisibles / whitespace** | TextMate, base16 base03 | Rendered whitespace and control-character markers. They are conventionally given comment-level salience. |
 
 ---
@@ -353,5 +353,5 @@ Each term gives its source and the definition as used there. Where usage varies,
 - Pygments `pygments.token.STANDARD_TYPES` (local install); docs: https://pygments.org/docs/tokens/
 - JetBrains `DefaultLanguageHighlighterColors.java`: https://github.com/JetBrains/intellij-community/blob/master/platform/core-api/src/com/intellij/openapi/editor/DefaultLanguageHighlighterColors.java
 - base16 styling: https://github.com/chriskempson/base16/blob/main/styling.md ; base24: https://github.com/tinted-theming/base24/blob/main/styling.md
-- Material 3 colour roles: https://m3.material.io/styles/color/roles ; MDC-Android Color.md (role list): https://github.com/material-components/material-components-android/blob/master/docs/theming/Color.md
+- Material 3 color roles: https://m3.material.io/styles/color/roles ; MDC-Android Color.md (role list): https://github.com/material-components/material-components-android/blob/master/docs/theming/Color.md
 - W3C DTCG Design Tokens Format Module: https://www.designtokens.org/tr/drafts/format/

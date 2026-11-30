@@ -1,25 +1,25 @@
 ;;; reader-zenburn-theme.el --- Zenburn (base16), on the reader standard. -*- lexical-binding: t; -*-
 
-;; A reader-standard theme (research/PATTERNS.md); see `themer-reader-deftheme'.
-;; Edit a palette colour and re-evaluate (or use `themer-preview-mode'):
+;; A reader-standard theme (research/PATTERNS.md); see `reader-theme-deftheme'.
+;; Edit a palette color and re-evaluate (or use `themer-preview-mode'):
 ;; every tier is derived again.
 
-;; :accent colours the chrome (cursor, prompts, matches, headings) and never
+;; :accent colors the chrome (cursor, prompts, matches, headings) and never
 ;; syntax.  Zenburn's own theme draws the minibuffer prompt and buffer name in its
 ;; light yellow, so the chrome accent is `yellow-1'.  It shares a hue with
 ;; :syntax.
 
 ;;; Code:
 
-(require 'themer-reader)
+(require 'reader-theme)
 
-(themer-reader-deftheme reader-zenburn
+(reader-theme-deftheme reader-zenburn
   "Zenburn (base16), on the reader standard."
   :palette ((bg "#383838")
             (bg1 "#404040")
             (bg2 "#606060")
             (bg3 "#6f6f6f")
-            (grey "#808080")
+            (gray "#808080")
             (fg "#dcdccc")
             (silver "#c0c0c0")
             (white "#ffffff")

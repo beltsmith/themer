@@ -397,7 +397,7 @@ def char_of(b):
     return chr(b) if b < 0x80 else "~"
 
 
-def analyse(job):
+def analyze(job):
     lang, fidx, path = job
     src = path.read_bytes()
     tree, occs, owner = paint_occurrences(lang, src)
@@ -466,7 +466,7 @@ def analyse(job):
                 rec["cls"] = decl_class(lang, nd, local)
             else:
                 rec["role"] = role + ".use"
-                rec["dkind"] = kind or ""  # "import" bindings stay use-coloured
+                rec["dkind"] = kind or ""  # "import" bindings stay use-colored
         occ_info[k] = rec
         return rec
 
@@ -524,7 +524,7 @@ def main():
             jobs.append((lang, fi, CORPUS / f["repo"] / f["path"]))
     out = {lang: {"rows": [], "lines": {}, "files": files[lang]} for lang in files}
     with ProcessPoolExecutor() as ex:
-        for lang, fi, rows, nonblank in ex.map(analyse, jobs, chunksize=4):
+        for lang, fi, rows, nonblank in ex.map(analyze, jobs, chunksize=4):
             out[lang]["rows"].extend(rows)
             out[lang]["lines"][fi] = nonblank
     res = {}

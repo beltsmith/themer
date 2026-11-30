@@ -21,11 +21,11 @@ uv run --with pyyaml python harness/load_palettes.py
 ```
 
 Writes `data/palettes.jsonl`, one palette per line:
-`{id, source, family, name, variant, variant_declared, variant_computed, bg, fg, bg_L, colours, author, licence_note}`.
+`{id, source, family, name, variant, variant_declared, variant_computed, bg, fg, bg_L, colors, author, license_note}`.
 
-- base16/base24: `data/schemes/{base16,base24}/*.y*ml`. bg = base00, fg = base05; `colours` = the
+- base16/base24: `data/schemes/{base16,base24}/*.y*ml`. bg = base00, fg = base05; `colors` = the
   base00..base0F (..base17) slots. `variant` comes from the file when declared (all of them are).
-- ansi16: `data/iterm2/windowsterminal/*.json`. `colours` = the 16 ANSI slots
+- ansi16: `data/iterm2/windowsterminal/*.json`. `colors` = the 16 ANSI slots
   (black..brightWhite) plus cursorColor/selectionBackground when present. Variant is computed.
 - `variant_computed`: dark if OKLab L(bg) < 0.6, otherwise light. It agrees with every declared
   variant in tinted-theming.
@@ -65,29 +65,29 @@ uv run --with tree-sitter --with tree-sitter-language-pack python harness/ink_sh
   pattern to regex translation: `%a %d %l %u %s %w %x %p %c` and their negations, `%` escapes,
   `-` becomes lazy `*?`, and `(?s)` is added because Lua's `.` matches newlines.
   `#has-ancestor?`, `#not-has-ancestor?`, `#has-parent?`, `#not-has-parent?` and `#contains?` run
-  in a Python callback. Any other predicate counts as true. `#set! priority N` is honoured;
+  in a Python callback. Any other predicate counts as true. `#set! priority N` is honored;
   other `#set!` directives and `#offset!`/`#gsub!` are ignored.
 - Two jsx patterns are dropped (`@_jsx_element`/`@_jsx_attribute` use 3-arg `#set!`). Both are
-  private captures with no effect on colour.
+  private captures with no effect on color.
 - Paint order: sort occurrences by (priority, start asc, end desc, pattern index) and paint later
   ones over earlier ones. Higher priority wins first, then the innermost node, then the later
   pattern in the file, which is how nvim behaves. `@spell`, `@nospell`, `@conceal` and `@_*` are
   ignored. `@none` paints "default".
 - Injections are not run, so doc-comment markup, regex internals and embedded languages keep
-  their host's colour.
+  their host's color.
 
 ### Metric definitions
 
 - Characters: non-whitespace code points (UTF-8 continuation bytes skipped).
 - Token: one painted capture occurrence, counted once even if it spans lines or is split by
-  inner captures. Uncaptured text is split into whitespace-separated runs, each labelled
+  inner captures. Uncaptured text is split into whitespace-separated runs, each labeled
   `default`.
 - `per_screen_median` / `per_screen_mean`: distinct tokens per non-overlapping 40-line window
   (trailing windows under 10 lines dropped), with zeros included. Pooled median is taken over
   all windows from all languages.
 - `line_frac`: fraction of non-blank lines that contain at least one character of the capture.
 - Levels: `full` is the capture name. `top` is the first dotted component. `role` groups by
-  definition or use and also harmonises naming: function.def, function.use, variable.plain,
+  definition or use and also harmonizes naming: function.def, function.use, variable.plain,
   variable.parameter, variable.member (which includes `property`), type.def and type.use.
 - Pooled shares are the unweighted mean over the 10 languages; JS and TS count separately.
 
@@ -114,7 +114,7 @@ uv run --with pandas --with numpy --with pyyaml python harness/adjacency.py
   lang=ALL is the unweighted mean over languages excluding elisp.
 - `recoverability.py` -> `out/recoverability.{csv,md}`, `out/recoverability_confusion.csv`,
   `out/recoverability_pairs.csv`: logistic regression on lexical features, GroupKFold(5) by file.
-- `adjacency.py` -> `out/adjacency.{csv,md}`: line co-occurrence and same-line neighbour pairs
+- `adjacency.py` -> `out/adjacency.{csv,md}`: line co-occurrence and same-line neighbor pairs
   (raw and skipping punctuation).
 - `out/corpus_findings.md` is written by hand from these outputs (H4-H7).
 
@@ -127,7 +127,7 @@ separability 0. Each report names the source it used.
 
 ```sh
 D="--with coloraide --with pyyaml --with numpy --with scipy"
-uv run --with coloraide python harness/colour.py                 # self-tests against notes/03 values (prints ALL OK)
+uv run --with coloraide python harness/color.py                 # self-tests against notes/03 values (prints ALL OK)
 uv run --with pyyaml python harness/static_checks.py             # -> out/static_checks.md (C4, C9, budget, coverage, H11 ablation)
 uv run $D python harness/mapper.py                               # -> out/mapped/*.json (example themes, all sets x modes)
 uv run $D python harness/mapper.py 'base16/nord' --set landmark --mode A   # one palette
@@ -140,20 +140,20 @@ uv run $D python harness/test_generate.py [--fast]                # generator te
 - `generate.py` writes the most readable reader theme for a background, a foreground and a hue name
   (or a hex) per family. A trailing `?` marks type/meta optional. The spec is `Key value` lines or
   `key=value` arguments. Every candidate is scored by `map_reader` mode C, so the
-  `themer-reader-deftheme` it writes derives the same way in Elisp. The docstring gives the search and
+  `reader-theme-deftheme` it writes derives the same way in Elisp. The docstring gives the search and
   the score.
 
-- `colour.py` is the metric library: OKLCH, ΔE_OK and ΔE00, the Szafir line model `de_text`, D1–D4,
+- `color.py` is the metric library: OKLCH, ΔE_OK and ΔE00, the Szafir line model `de_text`, D1–D4,
   L-tiers, APCA (from `apca.py`), CVD simulation (Machado for deutan/protan, Brettel for tritan,
   full severity, gamut-fitted), hue names (OKLCH bins documented in the module), and salience.
 - `mapper_common.py` loads the pattern sets (it resolves `inherits`), roles, weights, ink share,
   adjacency (`adjacent_skip_punct`, lang ALL) and lexical separability. It also holds the static
   channel model, the beacon-loss term and λ. `SETS = [landmark, hybrid, label, landmark_v1, hybrid_v1, reader]`.
-  Draft 2 sets (landmark, hybrid) are recognised by their `loud` tier and rank families by `keep`
+  Draft 2 sets (landmark, hybrid) are recognized by their `loud` tier and rank families by `keep`
   (higher = kept longer); draft 1 sets use `ladder` (lower = dropped first). Both mean "ascending =
   dropped first". Quiet roles of a dropped family go to `quiet_fallback`, else default.
 - `mapper.py` implements framework §4. Its docstring gives the exact algorithm, objective and the
-  mode B habit table. `reserve_diag` defaults to OFF (red may be used for syntax); with it on, the error colour (base08 / ANSI red)
+  mode B habit table. `reserve_diag` defaults to OFF (red may be used for syntax); with it on, the error color (base08 / ANSI red)
   and every accent not D2 from it are kept out of syntax. `score_palettes.py` headline = off, with the on setting as a sensitivity section.
 - Confusion cost is reported twice: raw (Σ adjacency × w) and discounted (× (1 − separability)).
   H8 and H12 are judged on the discounted version.
@@ -168,20 +168,20 @@ uv run --with pyyaml python harness/ladder.py
 uv run --with tree-sitter --with tree-sitter-language-pack --with pandas --with pyyaml $D python harness/render.py
 ```
 
-- Tiers (`mapper.dim_faded`, `quiet_colour`, `spare_accent`): **loud** = accent with OKLCH C ≥ 0.08
+- Tiers (`mapper.dim_faded`, `quiet_color`, `spare_accent`): **loud** = accent with OKLCH C ≥ 0.08
   after derivation (only loud/strong use counts against capacity); **strong** = loud + bold;
   **quiet** = the family accent, chroma reduced (OKLab mix toward fg, or OKLCH at fg's L) into
-  [0.03, 0.08], |Lc| within 15 of fg, D1 floor from fg, dim and the other quiet colour; the most
-  fg-like passing colour is used, else `quiet_fallback`/default (recorded in the theme JSON `quiet`);
+  [0.03, 0.08], |Lc| within 15 of fg, D1 floor from fg, dim and the other quiet color; the most
+  fg-like passing color is used, else `quiet_fallback`/default (recorded in the theme JSON `quiet`);
   **dim** = mix(fg, bg) to |Lc| min(45, fg − 10), C ≤ 0.04; **faded** = |Lc| 30 (down to 15) and D1
   floor from dim; **popout** = bold + the most chromatic reserved-safe accent whose hue name is unused,
   else fg bold. Theme JSON gains `version`, `tiers`, `quiet`, `popout`; `roles` keep the same keys.
-- D2 between hue families needs a different hue **name** (`colour.d2(strict_name=True)`), so
+- D2 between hue families needs a different hue **name** (`color.d2(strict_name=True)`), so
   reserve_diag reserves the whole error hue name. Draft 1 sets keep the old D2.
-- Salience (`colour.salience_v2`, all sets): a·max(0,|Lc|−|Lc_fg|)/100 + b·C/0.15 + c·bold −
-  d·max(0,|Lc_fg|−|Lc|)/100, a = d = 1, b = 0.5, c = 0.15; derivation of b in colour.py. S1 = every
+- Salience (`color.salience_v2`, all sets): a·max(0,|Lc|−|Lc_fg|)/100 + b·C/0.15 + c·bold −
+  d·max(0,|Lc_fg|−|Lc|)/100, a = d = 1, b = 0.5, c = 0.15; derivation of b in color.py. S1 = every
   adjacent pair of declared tiers in use holds with margin 0.075.
-- C6 = pair confusion + λ·Σ beacon·ink·loss; λ (`mapper_common.beacon_lambda`) equalises the two
+- C6 = pair confusion + λ·Σ beacon·ink·loss; λ (`mapper_common.beacon_lambda`) equalizes the two
   terms for "drop every family" on draft-2 landmark (λ_disc ≈ 0.0018, λ_raw ≈ 0.40).
 - Draft 1 reproducibility: landmark_v1/hybrid_v1/label map exactly as before. The exception is mode-B
   ties (≤ 2% of mode-B rows): these used to be broken by set-iteration order, which depends on
@@ -194,7 +194,7 @@ uv run --with tree-sitter --with tree-sitter-language-pack --with pandas --with 
 
 Same commands as Draft 2 (note: in zsh write the `uv run --with ...` flags out in full; `$D` is not word-split). Results: `out/draft21_results.md`.
 
-- Quiet: C in [0.05, 0.09] (read from `tiers.quiet.chroma`), D1 reliable vs fg, dim and other quiet colours; failures recorded in `theme.quiet`.
+- Quiet: C in [0.05, 0.09] (read from `tiers.quiet.chroma`), D1 reliable vs fg, dim and other quiet colors; failures recorded in `theme.quiet`.
   `quiet_fallback {tier: quiet, family: any_kept, else: default}` -> `effective_styles` marks roles `quiet_borrow`; the mapper picks the kept accent with the best D1 margin (`theme.quiet_borrow`, `theme.strings_quiet` = own/borrowed/none).
 - Dim: `below_default` 10 beats the lc target; `theme.tiers.fg_limited` = |Lc fg| < 50.
 - CVD capacity (draft-2 sets): D1 reliable between loud accents and vs fg; name rule only under normal vision. H9: normal all 4, deutan/protan >= 3.
@@ -205,9 +205,9 @@ Same commands as Draft 2 (note: in zsh write the `uv run --with ...` flags out i
 ### Creator assignment (mode C)
 
 - `map_palette(p, setname, mode='C', assign={family: slot})`: hue assignment belongs to the theme creator. Each family takes its assigned
-  slot's colour, lightness-derived toward the tier target (fidelity cap 0.05); no ladder drops, no capacity check. Quiet / dim / faded / popout
+  slot's color, lightness-derived toward the tier target (fidelity cap 0.05); no ladder drops, no capacity check. Quiet / dim / faded / popout
   derivation is unchanged. If `assign` is omitted it is read from `harness/assignments.yaml` (set -> palette id -> {family: slot}).
-  Label only: optional `string_override: slot` colours the `string` role from that slot (theme.string_override).
+  Label only: optional `string_override: slot` colors the `string` role from that slot (theme.string_override).
 - The theme JSON gains `assign` and `conformance`: per loud family pair `d2_normal`, `d1_reliable_deutan`, `d1_reliable_protan`, `ok`; `L2` per family
   (strict/default/floor/fail; `L2_ok` = not fail); `quiet_value_ok` (string tint exists); `dim_ok`; `failures` (list) and `conforms`.
 - `assignments.yaml` mirrors each theme's own choices for gruvbox-dark-medium, monokai, kanagawa, zenburn (landmark and label).
@@ -280,10 +280,10 @@ uv run --with pandas python harness/comment_code_samples.py                     
 - `mapper_common.hue_families` skips families marked `optional` (binding): outside the hue cap, capacity and shedding.
 - `mapper.map_palette(..., options={'binding': slot | 'auto' | None, 'fade_commented_code': bool})`, both off by default (reader only).
   Implemented by `mapper.apply_options(theme, p, options)` on a finished theme: binding = quiet tint for `parameter` via `quiet_joint`,
-  avoiding recessive, dim and every other quiet colour (`theme.binding` reports margins, D1-reliable flags, hue gap; `auto` picks the slot);
+  avoiding recessive, dim and every other quiet color (`theme.binding` reports margins, D1-reliable flags, hue gap; `auto` picks the slot);
   fade = `comment.code` in the faded tier. `mapper.load_binding_slot(set, palette)` reads `binding:` from `assignments.yaml` (reader section; the
   key is popped from `assign` so it is never a hue family).
 - `parse_load.py`: variants reader+binding / reader+fade / reader+both (mode C creator slot; mode B `auto`). Every row has `H_p` / `ambiguous_p`
   (parameter as its own reading class, variant analysis); `H` / `ambiguous` keep the original classes. Columns `bind_ok`, `bind_slot`, `bind_gap`, `bind_d1_all`.
 - `render.py`: columns plain / landmark C / reader C / reader C + options (creator binding slot + faded commented code); comment.code renders as comment in
-  sets without that role. Snippet choice favours Rust windows that contain a `?` exit. tasks.html is unchanged (4 conditions).
+  sets without that role. Snippet choice favors Rust windows that contain a `?` exit. tasks.html is unchanged (4 conditions).

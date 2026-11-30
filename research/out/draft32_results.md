@@ -38,8 +38,8 @@ Cache rebuilt; `role_stats` and `adjacency` rerun. Later numbers moved slightly 
 
 `map_palette(p, 'reader', mode, options={'binding': slot | 'auto' | None, 'fade_commented_code': bool})`, both off by default (default output is identical to before; the reader quiet/recessive/loud derivation is not touched). `mapper.apply_options` works on a finished theme, so variants cost almost nothing. `mapper_common.hue_families` skips `optional` families, so `binding` is outside the hue cap, capacity, shedding and conformance.
 
-- binding: `parameter` gets a quiet tint from the slot's hue via the same `quiet_joint` search (C in tiers.quiet.chroma, |Lc - Lc_fg| <= 12) with recessive, dim and every other quiet colour as the avoid set. Theme JSON: `binding` {slot, hex, ok, margins vs fg / dim / recessive / each quiet, d1_reliable_all, d1_cvd, hue_gap}. `auto` (mode B) tries every chromatic ink slot and prefers hue gap >= 40 deg from the other quiet cues, then the largest margin.
-- fade: `comment.code` uses the theme's faded colour.
+- binding: `parameter` gets a quiet tint from the slot's hue via the same `quiet_joint` search (C in tiers.quiet.chroma, |Lc - Lc_fg| <= 12) with recessive, dim and every other quiet color as the avoid set. Theme JSON: `binding` {slot, hex, ok, margins vs fg / dim / recessive / each quiet, d1_reliable_all, d1_cvd, hue_gap}. `auto` (mode B) tries every chromatic ink slot and prefers hue gap >= 40 deg from the other quiet cues, then the largest margin.
+- fade: `comment.code` uses the theme's faded color.
 - `assignments.yaml` reader section has `binding:` per creator palette, with justification comments.
 
 Creator binding tints (D1 reliable at p=.8, de_text margin minus 1, must be >= 0):
@@ -51,7 +51,7 @@ Creator binding tints (D1 reliable at p=.8, de_text margin minus 1, must be >= 0
 | kanagawa | base0C | #b7eede | 90 deg | fg 0.20, dim 1.09, rec 2.43, quiets 0.49-1.87 | yes | no / no |
 | zenburn | base0B | #b4e3b4 | 54 deg | fg 0.33, dim 0.84, rec 1.09, quiets 0.21-2.07 | yes | no / no |
 
-All four pass D1-reliable against default and every other quiet colour under normal vision. Gruvbox misses the 40 deg hue SHOULD (every warm hue is taken; aqua is the only cool slot). None is D1-reliable under deutan/protan. Quiet cues in general are not, so this is the reader's existing CVD weakness, not something the tint adds.
+All four pass D1-reliable against default and every other quiet color under normal vision. Gruvbox misses the 40 deg hue SHOULD (every warm hue is taken; aqua is the only cool slot). None is D1-reliable under deutan/protan. Quiet cues in general are not, so this is the reader's existing CVD weakness, not something the tint adds.
 
 ## 3. Parse load (`out/parse_load.md`, section "Draft 3.2 optional cues")
 
@@ -67,7 +67,7 @@ All four pass D1-reliable against default and every other quiet colour under nor
 - Binding tint: with parameters as their own class, H_p falls by 0.101 bits/token and ambiguous tokens by 3.6 per screen (-12%), as the tint pulls parameters out of the "default ink" cluster that holds variables, fields and defaults. With the original classes (parameter = binding) H falls 0.012 and amb is unchanged, because parameters and variables share a class there.
 - Fade: no measurable effect (comment.code is 0.02% of tokens; |dH| < 0.0005). It moves comment.code from the comment cluster to the punctuation cluster at no cost.
 - Under deutan the tint makes H_p worse (1.834 -> 1.901, amb_p 77.0 -> 80.1); protan is unchanged. Without punctuation H_p 0.774 -> 0.593.
-- Mode B, all 1425 palettes (binding slot chosen by `auto`): found on 89% of palettes (1266/1425), D1-reliable vs fg and every other quiet colour on 100% of those, hue gap >= 40 deg on 92%. Median H_p 0.641 -> 0.534 (median delta -0.099 bits; lower on 89% of palettes), amb_p 32.2 -> 28.6 (-3.6). The 11% without a tint are palettes with no chromatic slot that is reliably distinct from fg and the other quiet cues.
+- Mode B, all 1425 palettes (binding slot chosen by `auto`): found on 89% of palettes (1266/1425), D1-reliable vs fg and every other quiet color on 100% of those, hue gap >= 40 deg on 92%. Median H_p 0.641 -> 0.534 (median delta -0.099 bits; lower on 89% of palettes), amb_p 32.2 -> 28.6 (-3.6). The 11% without a tint are palettes with no chromatic slot that is reliably distinct from fg and the other quiet cues.
 
 Reader / landmark / label rows otherwise moved only by the role-stat changes: median |dH| about 0.001, with a few outliers (ansi16/Squirrelsong Dark landmark B under protan moved 0.6-0.9 bits through a mode-B assignment tie).
 

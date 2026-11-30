@@ -2,7 +2,7 @@
 
 Per language, a multinomial logistic regression predicts each visible token
 segment's role (harness/role_tokens.py) from LEXICAL features only - no tree:
-  * text shape: case class (lower / Capitalised / CAPS / mixed / none), snake_,
+  * text shape: case class (lower / Capitalized / CAPS / mixed / none), snake_,
     camelCase, has-digit, length bucket, first-char class, first char and first
     two chars when not alphanumeric, last char when not alphanumeric
   * the exact text when it is one of the language's 300 most frequent segment
@@ -53,7 +53,7 @@ def shape(t):
     elif all(c.isupper() for c in letters):
         case = "caps" if len(letters) > 1 else "cap1"
     elif t[0].isupper() and all(c.islower() for c in letters[1:]):
-        case = "Capitalised"
+        case = "Capitalized"
     else:
         case = "mixed"
     return case
@@ -203,7 +203,7 @@ def main():
     rec_out = pd.concat([ra, rec], ignore_index=True)[
         ["lang", "role", "recall", "precision", "support_share", "n", "n_langs"]]
     rec_out.to_csv(OUT / "recoverability.csv", index=False, float_format="%.4f")
-    # pooled confusion: mean over languages of row-normalised fractions (absent = 0)
+    # pooled confusion: mean over languages of row-normalized fractions (absent = 0)
     langs_in = [l for l in cf.lang.unique() if l not in EXCLUDE_FROM_ALL]
     piv = {l: cf[cf.lang == l].pivot(index="true", columns="pred", values="frac_of_true") for l in langs_in}
     allr = sorted(set().union(*[set(p.index) | set(p.columns) for p in piv.values()]))
@@ -250,7 +250,7 @@ def write_md(rec, ra, summ, cf, prs, pa):
     L.append("\n## Recall (recoverability) per role\n")
     order = ra.sort_values("recall", ascending=False).role.tolist()
     order += sorted(set(rec.role) - set(order))
-    L.append("`support` = mean share of segments. Rare roles (support < 0.1%) are penalised by the "
+    L.append("`support` = mean share of segments. Rare roles (support < 0.1%) are penalized by the "
              "unweighted classifier, so low recall there partly reflects rarity.\n")
     L.append("| role | ALL recall | ALL precision | support | " + " | ".join(langs) + " |")
     L.append("|---|---:|---:|---:|" + "---:|" * len(langs))
@@ -263,7 +263,7 @@ def write_md(rec, ra, summ, cf, prs, pa):
         L.append(f"| {r} | {f3(a.recall.iloc[0]) if len(a) else ''} | "
                  f"{f3(a.precision.iloc[0]) if len(a) else ''} | "
                  f"{(f'{100 * a.support_share.iloc[0]:.2f}%') if len(a) else ''} | " + " | ".join(cells) + " |")
-    L.append("\n## Where each role goes wrong (ALL, mean row-normalised confusion, top 3 errors >= 2%)\n")
+    L.append("\n## Where each role goes wrong (ALL, mean row-normalized confusion, top 3 errors >= 2%)\n")
     a = cf[cf.lang == "ALL"]
     for r in order:
         x = a[(a.true == r) & (a.pred != r) & (a.frac_of_true >= 0.02)].sort_values("frac_of_true", ascending=False).head(3)

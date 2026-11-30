@@ -1,19 +1,19 @@
 ;;; reader-monokai-theme.el --- Monokai (base16), on the reader standard. -*- lexical-binding: t; -*-
 
-;; A reader-standard theme (research/PATTERNS.md); see `themer-reader-deftheme'.
-;; Edit a palette colour and re-evaluate (or use `themer-preview-mode'):
+;; A reader-standard theme (research/PATTERNS.md); see `reader-theme-deftheme'.
+;; Edit a palette color and re-evaluate (or use `themer-preview-mode'):
 ;; every tier is derived again.
 
-;; :accent colours the chrome (cursor, prompts, matches, headings) and never
+;; :accent colors the chrome (cursor, prompts, matches, headings) and never
 ;; syntax.  Monokai Sublime highlights the find match and the caret line in yellow,
 ;; so the chrome accent is `yellow' (base16's #f4bf75, not the syntax
 ;; hues pink or green).
 
 ;;; Code:
 
-(require 'themer-reader)
+(require 'reader-theme)
 
-(themer-reader-deftheme reader-monokai
+(reader-theme-deftheme reader-monokai
   "Monokai (base16), on the reader standard."
   :palette ((bg "#272822")
             (bg1 "#383830")

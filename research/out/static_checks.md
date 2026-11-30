@@ -5,7 +5,7 @@ Channel model (see `mapper_common.channels_between`): *hue* = different family (
 draft 1 sets: *lightness* only where the pattern designs it (faded tier, `variant: lightness`, popout Lc 60);
 *chroma* = `variant: chroma-low` within a family; default (Lc ≥ 60) vs salient (Lc ≥ 45) is not a lightness channel.
 Draft 2 sets (landmark, hybrid): *lightness* = faded / dim vs the rest; *chroma* = none / quiet / loud class
-(quiet and dim are D1-distinct at the reliable level by construction in the mapper, or the quiet colour fails and is recorded). *weight* = bold (tier strong/popout); *slant*; *strike*.
+(quiet and dim are D1-distinct at the reliable level by construction in the mapper, or the quiet color fails and is recorded). *weight* = bold (tier strong/popout); *slant*; *strike*.
 Losing hue (H11 ablation) also removes chroma.
 
 Must-differ pairs = role pairs in different families (null family counts as its own group) with w > 0,

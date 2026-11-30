@@ -1,4 +1,4 @@
-id,set,mode,sal_ink,C1_rho,C6_disc,confusion_normal_disc,beacon_coverage,S1a,S1b,coloured_ink,vision,punct,H,ambiguous,n_clusters,H_p,ambiguous_p,level,level_normal,recessive_ok,recessive_outshines_loud,kept,quiet_type,quiet_callable,quiet_value,quiet_meta,bind_ok,bind_slot,bind_gap,bind_d1_all
+id,set,mode,sal_ink,C1_rho,C6_disc,confusion_normal_disc,beacon_coverage,S1a,S1b,colored_ink,vision,punct,H,ambiguous,n_clusters,H_p,ambiguous_p,level,level_normal,recessive_ok,recessive_outshines_loud,kept,quiet_type,quiet_callable,quiet_value,quiet_meta,bind_ok,bind_slot,bind_gap,bind_d1_all
 ansi16/0x96f,landmark,B,0.0511,-0.517,0.0019971,0.0019971,0.857,1,1,0.2461,deutan,1,1.2882,62.19,6,1.3769,65.82,,,,,,,,,,,,,
 ansi16/0x96f,landmark,B,0.0511,-0.517,0.0019971,0.0019971,0.857,1,1,0.2461,deutan,0,2.0597,57.83,6,2.2182,61.46,,,,,,,,,,,,,
 ansi16/0x96f,landmark,B,0.0511,-0.517,0.0019971,0.0019971,0.857,1,1,0.2461,normal,1,1.0178,50.47,7,1.1066,54.1,,,,,,,,,,,,,

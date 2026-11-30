@@ -1,4 +1,4 @@
-"""Normalise base16/base24 (tinted-theming) and ANSI16 (iTerm2-Color-Schemes,
+"""Normalize base16/base24 (tinted-theming) and ANSI16 (iTerm2-Color-Schemes,
 windowsterminal JSON) palettes into data/palettes.jsonl.
 
 Run:  uv run --with pyyaml python harness/load_palettes.py   (from research/)
@@ -49,11 +49,11 @@ def load_tinted():
                 print(f"skip {p}: {e}", file=sys.stderr)
                 continue
             pal = d.get("palette") or {}
-            colours = {k: norm_hex(v) for k, v in pal.items() if norm_hex(v)}
-            if "base00" not in colours or "base05" not in colours:
+            colors = {k: norm_hex(v) for k, v in pal.items() if norm_hex(v)}
+            if "base00" not in colors or "base05" not in colors:
                 print(f"skip {p}: missing base00/base05", file=sys.stderr)
                 continue
-            bg, fg = colours["base00"], colours["base05"]
+            bg, fg = colors["base00"], colors["base05"]
             declared = d.get("variant")
             computed = variant_from_bg(bg)
             out.append({
@@ -67,9 +67,9 @@ def load_tinted():
                 "bg": bg,
                 "fg": fg,
                 "bg_L": round(oklab_L(bg), 4),
-                "colours": colours,
+                "colors": colors,
                 "author": d.get("author", ""),
-                "licence_note": lic,
+                "license_note": lic,
             })
     return out
 
@@ -88,8 +88,8 @@ def load_iterm():
         except Exception as e:  # noqa: BLE001
             print(f"skip {p}: {e}", file=sys.stderr)
             continue
-        colours = {k: norm_hex(d.get(k, "")) for k in ANSI_KEYS}
-        if not all(colours.values()):
+        colors = {k: norm_hex(d.get(k, "")) for k in ANSI_KEYS}
+        if not all(colors.values()):
             print(f"skip {p}: incomplete ANSI16", file=sys.stderr)
             continue
         bg, fg = norm_hex(d.get("background", "")), norm_hex(d.get("foreground", ""))
@@ -97,7 +97,7 @@ def load_iterm():
             continue
         for extra in ("cursorColor", "selectionBackground"):
             if norm_hex(d.get(extra, "")):
-                colours[extra] = norm_hex(d[extra])
+                colors[extra] = norm_hex(d[extra])
         computed = variant_from_bg(bg)
         out.append({
             "id": f"ansi16/{p.stem}",
@@ -110,9 +110,9 @@ def load_iterm():
             "bg": bg,
             "fg": fg,
             "bg_L": round(oklab_L(bg), 4),
-            "colours": colours,
+            "colors": colors,
             "author": "",
-            "licence_note": lic,
+            "license_note": lic,
         })
     return out
 

@@ -1,8 +1,8 @@
 # Reader set, draft 3. "Label quietly, landmark loudly."
-# Motivation: human review of landmark (2026-10-23). Landmark optimised for FINDING and made
+# Motivation: human review of landmark (2026-10-23). Landmark optimized for FINDING and made
 # READING hard. Go/TS/Rust/C lines were unparseable at a glance: syntax, types, calls and
 # variables all in default ink. Lexical recoverability measures what a reader can work
-# out by reading each token, not what they can see before reading. Colour gives a
+# out by reading each token, not what they can see before reading. Color gives a
 # pre-attentive segmentation of syntax vs names, and of kinds of name.
 #
 # Two layers share one hue per KIND FAMILY:
@@ -46,7 +46,7 @@ families:
   # 3.2, OPTIONAL. A quiet-only cue for parameters. It never appears loud, so it adds
   # texture, not a salient meaning, and doesn't count against the 5-hue cap. Its hue SHOULD
   # differ from the other quiet cues' hues; it MUST be reliably distinct from default and every
-  # other quiet colour. Best with LSP semantic tokens (parameter type), where every use is
+  # other quiet color. Best with LSP semantic tokens (parameter type), where every use is
   # marked; tree-sitter alone marks mainly the declaration.
   binding:  {hue: true, optional: true, quiet_only: true, fallback: {family: null, tier: default}}
 # Shedding (reduced conformance): drop meta → syntax loud; then type → callable (types and

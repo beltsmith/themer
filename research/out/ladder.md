@@ -260,7 +260,7 @@ Largest discounted contributors at each YAML level (pairs that lose their last c
 
 ## Caveats
 
-- `oddball` (comment.todo) has zero measured ink and adjacency (no injections in the corpus), so confusion cost never penalises dropping it; its value is beacon value, which C6 does not count. Optimal orders that drop oddball first reflect this.
+- `oddball` (comment.todo) has zero measured ink and adjacency (no injections in the corpus), so confusion cost never penalizes dropping it; its value is beacon value, which C6 does not count. Optimal orders that drop oddball first reflect this.
 - Static channel model: lightness counts only for designed differences (faded, lightness variant, popout); default vs salient Lc targets are not counted. With a real palette some "hue-only" pairs also differ in lightness.
 - Ties in `ladder` ranks (hybrid_v1) are broken by YAML order.
 - Families whose fallback keeps a non-hue channel (definition → bold, prose → faded + italic) cost ~0 in pair confusion to drop; the beacon-loss term now charges 0.5 · beacon · ink for them. Whether that is enough to keep them depends on λ (sensitivity table).

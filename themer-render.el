@@ -7,7 +7,7 @@
 ;;
 ;; Snapshot the faces Emacs actually resolved at each character -- after
 ;; font-lock, tree-sitter and (optionally) eglot semantic tokens -- and
-;; draw them as an SVG.  Because the colours come from the live face
+;; draw them as an SVG.  Because the colors come from the live face
 ;; pipeline rather than a hand-tagged sample, the render shows exactly
 ;; what a theme does to real code, including the places where one layer
 ;; overrides another.
@@ -81,8 +81,8 @@ so text stays on the column grid even if this is slightly off."
   :type 'number
   :group 'themer)
 
-(defcustom themer-render-diff-colour nil
-  "Colour of the underline marking what semantic tokens changed.
+(defcustom themer-render-diff-color nil
+  "Color of the underline marking what semantic tokens changed.
 nil means the `shadow' face's foreground."
   :type '(choice (const :tag "Shadow face" nil) color)
   :group 'themer)
@@ -90,7 +90,7 @@ nil means the `shadow' face's foreground."
 ;;;; Snapshot
 
 (defun themer-render--face-list (faces)
-  "Normalise the `face' property value FACES to a list of faces."
+  "Normalize the `face' property value FACES to a list of faces."
   (cond ((null faces) nil)
         ((and (consp faces) (keywordp (car faces))) (list faces))
         ((consp faces) faces)
@@ -202,7 +202,7 @@ characters that look different from REF-LINES are underlined."
          (bg (face-attribute 'default :background nil t))
          (bg (if (stringp bg) bg "black"))
          (fg (face-attribute 'default :foreground nil t))
-         (shadow (or themer-render-diff-colour
+         (shadow (or themer-render-diff-color
                      (let ((s (face-attribute 'shadow :foreground nil t)))
                        (if (stringp s) s fg))))
          (widths (mapcar (lambda (p)
@@ -342,7 +342,7 @@ Waits up to `themer-render-semtok-timeout' seconds for the tokens."
   (themer-render--snapshot beg end))
 
 (defun themer-render--compare-panels (beg end)
-  "Panels for font-lock alone and font-lock plus semantic tokens."
+  "Panels of BEG..END: font-lock alone, and font-lock plus semantic tokens."
   (let ((was eglot-semantic-tokens-mode)
         plain semantic)
     (unwind-protect
@@ -371,6 +371,64 @@ Interactively, render the region if active, else the visible window."
   (unless (themer-render--semtok-capable-p)
     (user-error "Eglot isn't managing this buffer with a semantic-token server"))
   (themer-render--show (themer-render--svg (themer-render--compare-panels beg end))))
+
+;;;; Frames
+
+(declare-function x-export-frames "xfns.c")
+
+(defcustom themer-render-frame-size '(264 . 64)
+  "Size of the frame `themer-render-frame-with' makes: (COLUMNS . LINES)."
+  :type '(cons (integer :tag "Columns") (integer :tag "Lines"))
+  :group 'themer)
+
+;;;###autoload
+(defun themer-render-frame (file &optional frame)
+  "Write FRAME, or the selected frame, to FILE as an image, as drawn.
+The type is FILE's extension: png, svg or pdf.  Needs Emacs built with
+Cairo.  Return FILE."
+  (interactive (list (read-file-name "Write frame to: " nil nil nil "frame.png")))
+  (unless (fboundp 'x-export-frames)
+    (user-error "Writing a frame needs an Emacs built with Cairo"))
+  (let* ((file (expand-file-name file))
+         (type (intern (downcase (or (file-name-extension file) ""))))
+         (frame (or frame (selected-frame))))
+    (unless (memq type '(png svg pdf))
+      (user-error "Write the frame to a .png, .svg or .pdf file"))
+    ;; Clear the prompt from the echo area before the frame is drawn.
+    (message nil)
+    (redisplay t)
+    (let ((data (x-export-frames frame type)))
+      (let ((coding-system-for-write 'binary))
+        (with-temp-file file
+          (set-buffer-multibyte nil)
+          (insert data))))
+    (message "Wrote %s" file)
+    file))
+
+(defun themer-render-frame-with (file setup &optional size settle)
+  "Make a frame, call SETUP in it, and write the frame to FILE.
+SIZE is (COLUMNS . LINES), by default `themer-render-frame-size'.  The
+frame is written SETTLE seconds (default 3) after SETUP returns, so
+fontification, eglot and timers can finish.  SETUP may return a buffer,
+killed afterwards with the frame.  A window manager that tiles may
+change the size.  Return FILE."
+  (let* ((size (or size themer-render-frame-size))
+         (frame (make-frame `((name . "themer-render") (width . ,(car size))
+                              (height . ,(cdr size)))))
+         buf)
+    (unwind-protect
+        (with-selected-frame frame
+          (delete-other-windows)
+          (setq buf (funcall setup))
+          (let ((deadline (+ (float-time) (or settle 3))))
+            (while (< (float-time) deadline)
+              (sleep-for 0.1)
+              (redisplay t)))
+          (themer-render-frame file frame))
+      (when (bufferp buf)
+        (kill-buffer buf))
+      (when (frame-live-p frame)
+        (delete-frame frame)))))
 
 ;;;###autoload
 (defun themer-batch-render ()

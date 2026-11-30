@@ -1,19 +1,19 @@
 ;;; reader-gruvbox-theme.el --- Gruvbox dark, medium (base16), on the reader standard. -*- lexical-binding: t; -*-
 
-;; A reader-standard theme (research/PATTERNS.md); see `themer-reader-deftheme'.
-;; Edit a palette colour and re-evaluate (or use `themer-preview-mode'):
+;; A reader-standard theme (research/PATTERNS.md); see `reader-theme-deftheme'.
+;; Edit a palette color and re-evaluate (or use `themer-preview-mode'):
 ;; every tier is derived again.
 
-;; :accent colours the chrome (cursor, prompts, matches, headings) and never
+;; :accent colors the chrome (cursor, prompts, matches, headings) and never
 ;; syntax.  Gruvbox marks the current match and the statusline's active state in
 ;; bright yellow (Search, IncSearch), so the chrome accent is `yellow'.
 ;; It shares a hue with :type, which the standard allows.
 
 ;;; Code:
 
-(require 'themer-reader)
+(require 'reader-theme)
 
-(themer-reader-deftheme reader-gruvbox
+(reader-theme-deftheme reader-gruvbox
   "Gruvbox dark, medium (base16), on the reader standard."
   :palette ((bg "#282828")
             (bg1 "#3c3836")
