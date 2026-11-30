@@ -1,7 +1,7 @@
-# 03 — Colour science for palette-agnostic code colouring
+# 03 — Color science for palette-agnostic code coloring
 
 Purpose: give us numbers for deciding whether a palette (base16, base24, a terminal
-16-colour set) can support a given colouring pattern. Each section has a table of
+16-color set) can support a given coloring pattern. Each section has a table of
 thresholds with a source and a confidence rating. The "Recommended metrics" section
 turns these into exact checks for a Python validation harness.
 
@@ -19,14 +19,14 @@ a set of thin strokes, the **line** models below fit text better than the
 
 ---
 
-## 1. Perceptual colour spaces
+## 1. Perceptual color spaces
 
 | Space | What it is | Strengths for us | Known weaknesses | Source | Conf. |
 |---|---|---|---|---|---|
 | CIELAB (1976) + ΔE*ab | L* 0–100, a*, b* opponent axes; Euclidean distance | Every small-mark threshold study (Stone 2014, Szafir 2018, Carter & Silverstein 2010) is in CIELAB units, so we can use their thresholds without conversion | Hue is not linear in the blue region (blue moves toward purple as chroma drops, an Abney-like error). Overstates chroma differences at high chroma. Classic JND ≈ 2.3 ΔE*ab (Sharma & Trussell 1997) applies only to large patches | Sharma, *Digital Color Imaging Handbook* 2003 | H |
 | CIEDE2000 (ΔE00) | Corrections to CIELAB for lightness, chroma, hue and blue rotation | Industry standard for small differences; ΔE00 ≈ 1 is about one JND for large patches | Discontinuities; not a metric (fails triangle inequality); meant for small differences (< ~5), not a uniform space; not for large-difference palette spacing | Sharma, Wu & Dalal 2005, "The CIEDE2000 color-difference formula: implementation notes…", *Color Res. Appl.* 30(1). http://www2.ece.rochester.edu/~gsharma/ciede2000/ | H |
-| CAM16-UCS | CIECAM16 appearance model (J', a', b') with uniform-space compression; takes viewing conditions (adapting luminance, surround, background) into account | Best-validated uniform space for both small and large differences; can model the background a colour is seen against | Heavier to compute; results depend on viewing-condition parameters; Euclidean ΔE' in CAM16-UCS is roughly comparable to ΔE00 for small differences | Li, Li, Wang, Zu, Luo, Cui, Melgosa, Brill, Pointer 2017, "Comprehensive color solutions: CAM16, CAT16, and CAM16-UCS", *Color Res. Appl.* 42(6). https://doi.org/10.1002/col.22131 | H (existence) / M (performance) |
-| OKLab / OKLCH | L 0–1, a/b ≈ ±0.4; fitted to CAM16 lightness/chroma and IPT hue data | Cheap, closed-form, good hue linearity (blue stays blue when desaturated, better than CIELAB). Used by CSS Color 4 for gamut mapping, with JND = 0.02 ΔEOK. Good for constructing and adjusting colours (ramps, hue rotation) | Lightness is too dark in the low range compared with CIELAB L* (Ottosson's later "Lr" toe fixes this; coloraide's `oklrab`/`oklrch`). Not fitted to small-difference data; ΔEOK compresses chroma relative to lightness compared with CIELAB/ΔE00. High-chroma blues get different lightness estimates than in CIELAB. No viewing conditions | Ottosson 2020, "A perceptual color space for image processing", https://bottosson.github.io/posts/oklab/ ; Ottosson 2021, "Okhsv and Okhsl", https://bottosson.github.io/posts/colorpicker/ ; CSS Color 4 §13 gamut mapping, https://www.w3.org/TR/css-color-4/#gamut-mapping ; Lilley, "Better than Lab?", https://www.w3.org/Graphics/Color/Workshop/slides/lilley/lilley.html | H |
+| CAM16-UCS | CIECAM16 appearance model (J', a', b') with uniform-space compression; takes viewing conditions (adapting luminance, surround, background) into account | Best-validated uniform space for both small and large differences; can model the background a color is seen against | Heavier to compute; results depend on viewing-condition parameters; Euclidean ΔE' in CAM16-UCS is roughly comparable to ΔE00 for small differences | Li, Li, Wang, Zu, Luo, Cui, Melgosa, Brill, Pointer 2017, "Comprehensive color solutions: CAM16, CAT16, and CAM16-UCS", *Color Res. Appl.* 42(6). https://doi.org/10.1002/col.22131 | H (existence) / M (performance) |
+| OKLab / OKLCH | L 0–1, a/b ≈ ±0.4; fitted to CAM16 lightness/chroma and IPT hue data | Cheap, closed-form, good hue linearity (blue stays blue when desaturated, better than CIELAB). Used by CSS Color 4 for gamut mapping, with JND = 0.02 ΔEOK. Good for constructing and adjusting colors (ramps, hue rotation) | Lightness is too dark in the low range compared with CIELAB L* (Ottosson's later "Lr" toe fixes this; coloraide's `oklrab`/`oklrch`). Not fitted to small-difference data; ΔEOK compresses chroma relative to lightness compared with CIELAB/ΔE00. High-chroma blues get different lightness estimates than in CIELAB. No viewing conditions | Ottosson 2020, "A perceptual color space for image processing", https://bottosson.github.io/posts/oklab/ ; Ottosson 2021, "Okhsv and Okhsl", https://bottosson.github.io/posts/colorpicker/ ; CSS Color 4 §13 gamut mapping, https://www.w3.org/TR/css-color-4/#gamut-mapping ; Lilley, "Better than Lab?", https://www.w3.org/Graphics/Color/Workshop/slides/lilley/lilley.html | H |
 
 **Scale conversion (measured here).** For near-threshold sRGB pairs (ΔEOK 0.01–0.06,
 20 000 random pairs), the median of ΔE00 / ΔEOK is **≈ 126** (IQR 103–169). For
@@ -34,24 +34,24 @@ lightness, ΔL_ok × 100 ≈ ΔL*. Across chroma, ΔE*ab / ΔEOK is about 300 be
 stretches chroma. A single ΔEOK threshold therefore cannot reproduce per-axis CIELAB
 thresholds. **H** (computed with coloraide 8.13.1).
 
-**Verdict.** Use **CIELAB (D65)** with the size-dependent, per-axis-normalised model
-from §2 for the "can these two token colours be told apart" check, because that is
+**Verdict.** Use **CIELAB (D65)** with the size-dependent, per-axis-normalized model
+from §2 for the "can these two token colors be told apart" check, because that is
 where the small-mark data was collected. Use **OKLCH** to describe the palette, for
-hue and chroma classification, and to synthesise or adjust colours. Report **ΔE00** and
+hue and chroma classification, and to synthesize or adjust colors. Report **ΔE00** and
 **ΔEOK** alongside as sanity checks. CAM16-UCS is optional (coloraide `ColorAll`,
 `delta_e(method='cam16')`). Consider it only if we later model background adaptation
 explicitly.
 
 ---
 
-## 2. Colour difference for small marks and text
+## 2. Color difference for small marks and text
 
 The model (Stone, Szafir & Setlur 2014; Szafir 2018) says that the CIELAB difference
 needed for p % of viewers to notice a difference, per axis, grows as the mark gets
 smaller:
 
 `ND_x(p, s) = p / (c_x − k_x / s)` (Szafir 2018, Eq. 3), with `s` = size in degrees.
-Normalised difference: `ΔE_{p,s} = sqrt((ΔL/ND_L)² + (Δa/ND_a)² + (Δb/ND_b)²)`
+Normalized difference: `ΔE_{p,s} = sqrt((ΔL/ND_L)² + (Δa/ND_a)² + (Δb/ND_b)²)`
 (Szafir 2018, Eq. 4). **ΔE_{p,s} ≥ 1 means p % of viewers will notice the difference.**
 
 ### 2a. Coefficients
@@ -85,7 +85,7 @@ Normalised difference: `ΔE_{p,s} = sqrt((ΔL/ND_L)² + (Δa/ND_a)² + (Δb/ND_b
 | Classic large-patch JND | ~50 % | 2.3 ΔE*ab, or ≈ 1 ΔE00 | | | H |
 
 Key facts from Szafir 2018 (all **H**):
-- Web-viewed scatterplot JNDs are roughly **7× larger** than traditional colour-science
+- Web-viewed scatterplot JNDs are roughly **7× larger** than traditional color-science
   JNDs.
 - Lightness differences are detected most reliably. b* (blue–yellow) needs the largest
   difference at small sizes, which matches small-field tritanopia: the central fovea has
@@ -103,7 +103,7 @@ estimation for small visual targets", *J. Soc. Inf. Display* 18(1), doi:10.1889/
 This is a size-dependent extension of ΔE for targets down to a few arcminutes and
 reaches the same conclusion. **M**
 
-**What this means for code text (L, our synthesis).** For two token colours to be
+**What this means for code text (L, our synthesis).** For two token colors to be
 told apart reliably on normal-weight text at code size, they need roughly
 **ΔE_{80%, 0.1°} ≥ 1** with the line model. That is about **ΔL* ≥ 15**, or
 **Δa* ≥ 17**, or **Δb* ≥ 24**, or a combination. At the 50 % "just noticeable"
@@ -116,12 +116,12 @@ for reliable distinction. Many real palettes fall below this (see §8 stats).
 
 | Metric | Formula / threshold | Source | Conf. |
 |---|---|---|---|
-| WCAG 2.x relative luminance | Linearise sRGB (`c ≤ 0.04045 ? c/12.92 : ((c+0.055)/1.055)^2.4`); Y = 0.2126R + 0.7152G + 0.0722B | WCAG 2.2, https://www.w3.org/TR/WCAG22/#dfn-relative-luminance | H |
+| WCAG 2.x relative luminance | Linearize sRGB (`c ≤ 0.04045 ? c/12.92 : ((c+0.055)/1.055)^2.4`); Y = 0.2126R + 0.7152G + 0.0722B | WCAG 2.2, https://www.w3.org/TR/WCAG22/#dfn-relative-luminance | H |
 | WCAG contrast ratio | (Y_light + 0.05) / (Y_dark + 0.05), range 1–21 | same | H |
 | SC 1.4.3 AA | ≥ **4.5:1** normal text; ≥ **3:1** large text (≥ 18 pt, or ≥ 14 pt bold) | https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum | H |
 | SC 1.4.6 AAA | ≥ **7:1** normal; ≥ 4.5:1 large | https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced | H |
 | SC 1.4.11 non-text | ≥ **3:1** for UI components and graphical objects | https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast | H |
-| WCAG 2 weaknesses | Treats both polarities the same. Overstates contrast for dark colour pairs (dark mode). Ignores font weight and size beyond the "large" cutoff. Ignores spatial frequency | Myndex, "Why APCA", https://git.apcacontrast.com/documentation/WhyAPCA | M |
+| WCAG 2 weaknesses | Treats both polarities the same. Overstates contrast for dark color pairs (dark mode). Ignores font weight and size beyond the "large" cutoff. Ignores spatial frequency | Myndex, "Why APCA", https://git.apcacontrast.com/documentation/WhyAPCA | M |
 | APCA-W3 0.0.98G-4g | Y = 0.2126729·R^2.4 + 0.7151522·G^2.4 + 0.0721750·B^2.4 (simple 2.4 power, no linear segment). Soft clamp: if Y < 0.022, Y += (0.022 − Y)^1.414. If \|Y_bg − Y_txt\| < 0.0005, Lc = 0. Dark text on light bg: S = (Y_bg^0.56 − Y_txt^0.57)·1.14, Lc = S < 0.1 ? 0 : (S − 0.027)·100. Light text on dark bg: S = (Y_bg^0.65 − Y_txt^0.62)·1.14, Lc = S > −0.1 ? 0 : (S + 0.027)·100. Lc is about −108 to +106; negative means light-on-dark | https://github.com/Myndex/apca-w3 (constants checked) | H — our implementation reproduces the reference values: #888/#fff = 63.056, #fff/#888 = −68.541, #000/#aaa = 58.146, #aaa/#000 = −56.241 |
 | APCA Lc 90 | Preferred for body text (≥ 14 px/400, ≥ 18 px/300); minimum for text ≥ 12 px/400 that is not body text | "APCA in a Nutshell", https://git.apcacontrast.com/documentation/APCA_in_a_Nutshell.html | H |
 | **APCA Lc 75** | **Minimum for body/column text**: ≥ 18 px/400, 16 px/500, 14 px/700, 24 px/300; also non-body text ≥ 15 px/400 | same | H |
@@ -129,13 +129,13 @@ for reliable distinction. Many real palettes fall below this (see §8 stats).
 | **APCA Lc 45** | Minimum for larger, heavier text (36 px/400, 24 px/700) such as headlines; also detailed pictograms | same | H |
 | APCA Lc 30 | Absolute minimum for any "spot-readable" text: placeholders, disabled text, copyright lines | same | H |
 | APCA Lc 15 | Minimum for non-text that must be visible (dividers, thick focus rings ≥ 5 px) | same | H |
-| Status | WCAG 3 is still a Working Draft. APCA is not a normative WCAG requirement and its licence ("W3C AGWG limited") is custom; check it before redistributing derived code | https://www.w3.org/TR/wcag-3.0/ ; https://github.com/Myndex/apca-w3/blob/master/LICENSE.md | M |
+| Status | WCAG 3 is still a Working Draft. APCA is not a normative WCAG requirement and its license ("W3C AGWG limited") is custom; check it before redistributing derived code | https://www.w3.org/TR/wcag-3.0/ ; https://github.com/Myndex/apca-w3/blob/master/LICENSE.md | M |
 
 **Code-text interpretation (L).** Code is not "fluent body text": we scan it more than
 we read it as prose. Its size is usually 12–16 px at weight 400. That puts the strict
 APCA target at Lc 75–90 for default foreground, and around Lc 60 for content text.
 Real palettes are well below this (§8): the median dark-scheme accent is |Lc| ≈ 52,
-and the median `base03` comment colour is |Lc| ≈ 21. **Use APCA thresholds in tiers,
+and the median `base03` comment color is |Lc| ≈ 21. **Use APCA thresholds in tiers,
 not as a single pass/fail.**
 
 **Python.** No APCA package on PyPI (`apca-w3`, `apca`, `apcaw3` all absent, checked
@@ -147,7 +147,7 @@ does the same job.
 
 ---
 
-## 4. Colour vision deficiency (CVD)
+## 4. Color vision deficiency (CVD)
 
 | Item | Value | Source | Conf. |
 |---|---|---|---|
@@ -159,7 +159,7 @@ does the same job.
 | Fast dichromat simulation | Viénot, Brettel & Mollon 1999, "Digital video colourmaps for checking the legibility of displays by dichromats", Color Res. Appl. 24(4). Single 3×3 matrix; fine for protan/deutan, **poor for tritan** | doi:10.1002/(SICI)1520-6378(199908)24:4<243::AID-COL5>3.0.CO;2-3 | H |
 | Anomalous trichromacy with severity | Machado, Oliveira & Fernandes 2009, "A physiologically-based model for simulation of color vision deficiency", IEEE TVCG 15(6):1291–1298. Severity 0–1; **use for protan/deutan with severity**; the authors say tritan results are less reliable | https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html | H |
 | Simulator comparison | DaltonLens review: Brettel 1997 or Viénot 1999 for protan/deutan; Brettel 1997 for tritan; avoid "Coblis v1" | https://daltonlens.org/opensource-cvd-simulation/ | M |
-| Pairs that collapse | **Protan/deutan**: red↔green, red↔brown/orange, green↔yellow/orange, blue↔purple/violet (the red component disappears), cyan↔grey/white, pink↔grey. Protans also see reds as **darker**, so red text on dark backgrounds loses contrast. **Tritan**: blue↔green, purple↔red/pink, yellow↔white/pink, orange↔red | Confusion lines; Brettel 1997. Demonstrated here: Tomorrow Night blue↔purple ΔEOK 0.073 → **0.017** under deutan (Viénot) | H (demo) / M (list) |
+| Pairs that collapse | **Protan/deutan**: red↔green, red↔brown/orange, green↔yellow/orange, blue↔purple/violet (the red component disappears), cyan↔gray/white, pink↔gray. Protans also see reds as **darker**, so red text on dark backgrounds loses contrast. **Tritan**: blue↔green, purple↔red/pink, yellow↔white/pink, orange↔red | Confusion lines; Brettel 1997. Demonstrated here: Tomorrow Night blue↔purple ΔEOK 0.073 → **0.017** under deutan (Viénot) | H (demo) / M (list) |
 
 **Python libraries (checked by running them).**
 - **coloraide 8.13.1**: `Color(c).filter('protan'|'deutan'|'tritan', amount=1.0, method='brettel'|'vienot'|'machado')`.
@@ -178,13 +178,13 @@ does the same job.
 
 | Item | Value | Source | Conf. |
 |---|---|---|---|
-| Basic colour terms (English) | **11**: white, black, red, green, yellow, blue, brown, orange, pink, purple, grey. Of these, 8 are **chromatic** and usable as hue categories on a fixed background | Berlin & Kay 1969, *Basic Color Terms: Their Universality and Evolution* | H |
-| Colours that are quickly distinguishable and nameable | About **5–10**. Healey: 7 colours worked for rapid search, when they were separated by name, linear separation and distance. Ware: about 6–12 categorical colours in practice | Healey 1996, "Choosing effective colours for data visualization", IEEE Vis '96; Ware, *Information Visualization* (4th ed. 2020) ch. 4 | M |
-| Colour-naming model | Built from the XKCD colour survey (≈ 3.4 M names, 153 terms used). **Name distance** = Hellinger distance between two colours' name distributions; **saliency** = negative entropy of a colour's name distribution. Colours can be far apart in ΔE and still share a name (e.g. two "blue"s), which hurts categorical encoding | Heer & Stone 2012, "Color naming models for color selection, image editing and palette design", CHI '12, doi:10.1145/2207676.2208547 ; code (JS, "c3"): https://github.com/StanfordHCI/c3 | H (method) / M (counts) |
+| Basic color terms (English) | **11**: white, black, red, green, yellow, blue, brown, orange, pink, purple, gray. Of these, 8 are **chromatic** and usable as hue categories on a fixed background | Berlin & Kay 1969, *Basic Color Terms: Their Universality and Evolution* | H |
+| Colors that are quickly distinguishable and nameable | About **5–10**. Healey: 7 colors worked for rapid search, when they were separated by name, linear separation and distance. Ware: about 6–12 categorical colors in practice | Healey 1996, "Choosing effective colors for data visualization", IEEE Vis '96; Ware, *Information Visualization* (4th ed. 2020) ch. 4 | M |
+| Color-naming model | Built from the XKCD color survey (≈ 3.4 M names, 153 terms used). **Name distance** = Hellinger distance between two colors' name distributions; **saliency** = negative entropy of a color's name distribution. Colors can be far apart in ΔE and still share a name (e.g. two "blue"s), which hurts categorical encoding | Heer & Stone 2012, "Color naming models for color selection, image editing and palette design", CHI '12, doi:10.1145/2207676.2208547 ; code (JS, "c3"): https://github.com/StanfordHCI/c3 | H (method) / M (counts) |
 | Colorgorical | Scores palettes on **perceptual distance (ΔE00)**, **name difference** (Heer & Stone), **name uniqueness**, and **pair preference** (Schloss & Palmer). Discriminability rose with perceptual distance and name difference; aesthetic preference was a separate factor | Gramazio, Laidlaw & Schloss 2017, "Colorgorical: Creating discriminable and preferable color palettes for information visualization", IEEE TVCG 23(1), doi:10.1109/TVCG.2016.2598918 ; http://vrl.cs.brown.edu/color | H |
-| Maximally distinct palettes | Greedy max–min ΔE in CIELAB; distinctness drops quickly after about 10 colours | Glasbey, van der Heijden, Toh & Gray 2007, "Colour displays for categorical images", Color Res. Appl. 32(4) | H |
-| **Why hue is unreliable at low chroma** | Hue is only defined when chroma clearly exceeds the chromatic threshold. At text size, Δa* and Δb* JNDs are about 10–15 (line, 50 %) to 17–24 (80 %). A text colour with C* ≲ 15 (≈ OKLCH C ≲ 0.04) **cannot reliably be told apart from grey**, so its hue carries no information | Derived from §2; similar "hue undefined below C≈0.02–0.04" cut-offs are used in CSS Color 4 powerless-hue handling, https://www.w3.org/TR/css-color-4/#powerless | L |
-| Hue sectors | For token categories, use **OKLCH hue bins anchored on basic colour terms**. Approximate centres for typical sRGB accents: red 25°, orange 55°, yellow 95°, green 140°, cyan 195°, blue 250°, purple 305°, pink/magenta 345°. Width differs per sector (cyan and yellow are narrow; blue is wide). Recommended "different category" rule: **hue-name differs, or Δh ≥ 30° with both C ≥ 0.06** | L, our engineering choice; calibrate with the Heer & Stone model if needed | L |
+| Maximally distinct palettes | Greedy max–min ΔE in CIELAB; distinctness drops quickly after about 10 colors | Glasbey, van der Heijden, Toh & Gray 2007, "Colour displays for categorical images", Color Res. Appl. 32(4) | H |
+| **Why hue is unreliable at low chroma** | Hue is only defined when chroma clearly exceeds the chromatic threshold. At text size, Δa* and Δb* JNDs are about 10–15 (line, 50 %) to 17–24 (80 %). A text color with C* ≲ 15 (≈ OKLCH C ≲ 0.04) **cannot reliably be told apart from gray**, so its hue carries no information | Derived from §2; similar "hue undefined below C≈0.02–0.04" cut-offs are used in CSS Color 4 powerless-hue handling, https://www.w3.org/TR/css-color-4/#powerless | L |
+| Hue sectors | For token categories, use **OKLCH hue bins anchored on basic color terms**. Approximate centers for typical sRGB accents: red 25°, orange 55°, yellow 95°, green 140°, cyan 195°, blue 250°, purple 305°, pink/magenta 345°. Width differs per sector (cyan and yellow are narrow; blue is wide). Recommended "different category" rule: **hue-name differs, or Δh ≥ 30° with both C ≥ 0.06** | L, our engineering choice; calibrate with the Heer & Stone model if needed | L |
 
 ---
 
@@ -192,16 +192,16 @@ does the same job.
 
 | Effect | Evidence / number | Source | Conf. |
 |---|---|---|---|
-| Chromatic sensitivity is low-pass in spatial frequency; luminance sensitivity is band-pass, peaking around 3–5 c/deg. At text spatial frequencies (≈ 5–15 c/deg for strokes) **chromatic contrast is much less effective than luminance contrast** | Mullen 1985, "The contrast sensitivity of human colour vision to red–green and blue–yellow chromatic gratings", J. Physiol. 359:381–400 | H |
-| Text that differs from its background only in colour (equiluminant) can be read when it is large, but **reading speed drops sharply for small characters** unless there is luminance contrast | Legge, Parish, Luebker & Wurm 1990, "Psychophysics of reading XI. Comparing color contrast and luminance contrast", JOSA A 7(10):2002–2010; Knoblauch, Arditi & Szlyk 1991, JOSA A 8(2) | H |
+| Chromatic sensitivity is low-pass in spatial frequency; luminance sensitivity is band-pass, peaking around 3–5 c/deg. At text spatial frequencies (≈ 5–15 c/deg for strokes) **chromatic contrast is much less effective than luminance contrast** | Mullen 1985, "The contrast sensitivity of human color vision to red–green and blue–yellow chromatic gratings", J. Physiol. 359:381–400 | H |
+| Text that differs from its background only in color (equiluminant) can be read when it is large, but **reading speed drops sharply for small characters** unless there is luminance contrast | Legge, Parish, Luebker & Wurm 1990, "Psychophysics of reading XI. Comparing color contrast and luminance contrast", JOSA A 7(10):2002–2010; Knoblauch, Arditi & Szlyk 1991, JOSA A 8(2) | H |
 | Small-field tritanopia: blue–yellow discrimination drops for targets ≲ 20′ | Willmer & Wright 1945, Nature 156:119 | H |
 | Thinner strokes need more contrast. APCA's lookup table raises the required Lc as weight drops (e.g. for the same Lc, 14 px needs weight 700 where 18 px needs 400). In practice, **one weight step (400→700) is worth about +15 Lc** at body sizes | APCA font lookup table, https://git.apcacontrast.com/documentation/APCA_in_a_Nutshell.html and https://www.myndex.com/APCA/ | M (pattern) / L (+15 estimate) |
-| Antialiasing: grayscale AA blends partly covered stroke pixels with the background, so thin glyphs show **lower effective contrast and lower chroma** than the nominal colour. Bold text has more fully covered pixels, so its nominal colour is closer to what is perceived. Effect is strongest for 1 px strokes at low DPI | General rendering fact; Myndex discussion of "effective contrast"; Szafir 2018 line data (thinner = higher ND) | M |
+| Antialiasing: grayscale AA blends partly covered stroke pixels with the background, so thin glyphs show **lower effective contrast and lower chroma** than the nominal color. Bold text has more fully covered pixels, so its nominal color is closer to what is perceived. Effect is strongest for 1 px strokes at low DPI | General rendering fact; Myndex discussion of "effective contrast"; Szafir 2018 line data (thinner = higher ND) | M |
 | Irradiation: light text on a dark background looks bolder/heavier, and dark text on light looks thinner. APCA models this with different exponents per polarity, so light-on-dark needs **higher absolute** \|Lc\| for the same luminance pair | APCA constants (revTXT 0.62/revBG 0.65 vs normTXT 0.57/normBG 0.56) | H (model) |
-| Italic | No reliable colour-perception data. Italic slightly thins strokes (some fonts use a lighter italic), so it reads as slightly lower contrast. Treat it as a **shape channel** only | L | L |
+| Italic | No reliable color-perception data. Italic slightly thins strokes (some fonts use a lighter italic), so it reads as slightly lower contrast. Treat it as a **shape channel** only | L | L |
 
 **Use in patterns (L).** Weight and italic are **redundant secondary channels**, not
-replacements for colour separation. Bold adds roughly one "notch" of salience and
+replacements for color separation. Bold adds roughly one "notch" of salience and
 partly makes up for low-contrast hues (yellow on light, blue on dark). It cannot
 recover hue information that is below chroma threshold.
 
@@ -211,9 +211,9 @@ recover hue information that is below chroma threshold.
 
 | Effect | Description and size | Source | Conf. |
 |---|---|---|---|
-| Helmholtz–Kohlrausch (H-K) | At equal luminance, saturated colours look **brighter** than grey. Strongest for blue, magenta and red, weakest for yellow. The size can reach the equivalent of **≈ 5–15 L*** units for highly saturated sRGB blues and reds. APCA, WCAG and OKLab L all **ignore** it, so a saturated blue or red can look more prominent than its Lc suggests | Fairchild & Pirrotta 1991, "Predicting the lightness of chromatic object colors using CIELAB", Color Res. Appl. 16(6); Nayatani 1997 VCC model; Hellwig & Fairchild 2022 (CAM16 H-K extension), Color Res. Appl. 47(5) | M |
-| Hunt effect | Colourfulness increases with luminance; on dark themes with a dim display, chroma looks lower | Hunt 1952; Fairchild, *Color Appearance Models* 3rd ed. 2013 | H |
-| Simultaneous contrast / induction | The surround shifts perceived colour away from itself: lightness, plus a hue shift toward the surround's complement. On a coloured background (e.g. Solarized base03 #002b36), cyan/blue text looks **less** chromatic and orange/red looks **more** chromatic. Small targets are affected more | Fairchild 2013 ch. 6; Szafir 2018 "isolation assumption" | M |
+| Helmholtz–Kohlrausch (H-K) | At equal luminance, saturated colors look **brighter** than gray. Strongest for blue, magenta and red, weakest for yellow. The size can reach the equivalent of **≈ 5–15 L*** units for highly saturated sRGB blues and reds. APCA, WCAG and OKLab L all **ignore** it, so a saturated blue or red can look more prominent than its Lc suggests | Fairchild & Pirrotta 1991, "Predicting the lightness of chromatic object colors using CIELAB", Color Res. Appl. 16(6); Nayatani 1997 VCC model; Hellwig & Fairchild 2022 (CAM16 H-K extension), Color Res. Appl. 47(5) | M |
+| Hunt effect | Colorfulness increases with luminance; on dark themes with a dim display, chroma looks lower | Hunt 1952; Fairchild, *Color Appearance Models* 3rd ed. 2013 | H |
+| Simultaneous contrast / induction | The surround shifts perceived color away from itself: lightness, plus a hue shift toward the surround's complement. On a colored background (e.g. Solarized base03 #002b36), cyan/blue text looks **less** chromatic and orange/red looks **more** chromatic. Small targets are affected more | Fairchild 2013 ch. 6; Szafir 2018 "isolation assumption" | M |
 | Dark vs light background | Dark backgrounds: text chroma looks higher (and H-K is stronger in relative terms), halation and blooming of light text, irradiation. Light backgrounds: yellow, cyan and light-green text often fail contrast (high Y), and chroma looks lower. APCA's asymmetric exponents reflect polarity | APCA; Piepenbrock et al. 2013 "Positive display polarity is advantageous…", Ergonomics 56(7) (positive polarity better for small text acuity) | M |
 | Abney effect | Mixing with white shifts perceived hue, mainly blue → purple. CIELAB shows this error; OKLab partly corrects it | Ottosson 2020; Fairchild 2013 | H |
 | Bezold–Brücke | Hue shifts with luminance level (except at invariant hues ≈ 475, 505, 575 nm) | Fairchild 2013 | H |
@@ -227,10 +227,10 @@ hue. Use it **only for ordering prominence**, never for legibility pass/fail.
 
 ## 8. Palette corpora
 
-| Corpus | URL | Format | Count (2026-10-23) | Licence | Notes |
+| Corpus | URL | Format | Count (2026-10-23) | License | Notes |
 |---|---|---|---|---|---|
 | tinted-theming/schemes (base16 / base24) | https://github.com/tinted-theming/schemes | YAML: `system`, `name`, `author`, `variant` (dark/light), `palette: {base00..base0F}` (base24 adds `base10..base17`) | **base16: 361 files** (254 dark + 106 light parse with `variant`), **base24: 210**, tinted8: 11 | MIT (repo); per-scheme authors credited | Spec: https://github.com/tinted-theming/home/blob/main/styling.md. base00 = bg, base03 = comments, base05 = fg, base08–0F = accents with semantic roles. Default branch `spec-0.11` |
-| iTerm2-Color-Schemes | https://github.com/mbadolato/iTerm2-Color-Schemes | `schemes/*.itermcolors` (plist), `windowsterminal/*.json` (`black…brightWhite`, `background`, `foreground`, `cursorColor`, `selectionBackground`), plus ghostty, kitty, alacritty, Xresources, `yaml/` | **≈ 854 schemes** (`schemes/`, `windowsterminal/`, `kitty/` each 854; `yaml/` 393) | Repo MIT; `licenses.yml` gives a per-scheme SPDX: 580 unknown, 202 MIT, 18 **nonfree**, 16 GPL-2.0+, 9 Apache-2.0… | Best source of **terminal 16-colour** palettes. **Exclude `nonfree`** and treat `unknown` as test-only (do not redistribute) |
+| iTerm2-Color-Schemes | https://github.com/mbadolato/iTerm2-Color-Schemes | `schemes/*.itermcolors` (plist), `windowsterminal/*.json` (`black…brightWhite`, `background`, `foreground`, `cursorColor`, `selectionBackground`), plus ghostty, kitty, alacritty, Xresources, `yaml/` | **≈ 854 schemes** (`schemes/`, `windowsterminal/`, `kitty/` each 854; `yaml/` 393) | Repo MIT; `licenses.yml` gives a per-scheme SPDX: 580 unknown, 202 MIT, 18 **nonfree**, 16 GPL-2.0+, 9 Apache-2.0… | Best source of **terminal 16-color** palettes. **Exclude `nonfree`** and treat `unknown` as test-only (do not redistribute) |
 | Gogh | https://github.com/Gogh-Co/Gogh | `themes/*.yml`: `name`, `author`, `variant`, `color_01..color_16` (ANSI 0–15), `background`, `foreground`, `cursor`. Aggregates: `data/themes.json`, `themes.csv`, `wcag.json` | **≈ 1251 themes** | MIT / Apache-2.0 dual (`LICENSE-MIT`, `LICENSE-APACHE`) | `data/themes.json` loads in one request; `wcag.json` already has contrast data |
 | Windows Terminal schemes | Same as iTerm2 `windowsterminal/`; built-ins documented at https://learn.microsoft.com/windows/terminal/customize-settings/color-schemes | JSON (as above) | — | — | No separate corpus needed |
 
@@ -244,7 +244,7 @@ against base00.
 
 Implications:
 1. A strict "every accent ≥ Lc 60" rule rejects most dark palettes.
-2. base03 is mostly a **dim/structure** colour, not a readable comment colour, on dark
+2. base03 is mostly a **dim/structure** color, not a readable comment color, on dark
    schemes.
 3. The closest pair of accents in a typical palette (ΔEOK ≈ 0.065) is **below** the
    text-size distinguishability estimate of §2. Every palette has some pairs that look
@@ -259,7 +259,7 @@ Closest pairs: comment/blue ΔEOK 0.059; blue/purple 0.073 (deutan **0.017**).
 ## Recommended metrics (validation harness)
 
 Dependencies: `uv run --with coloraide --with pyyaml`. Optionally `daltonlens` to
-cross-check CVD. All colours are sRGB hex. `bg` is the palette background.
+cross-check CVD. All colors are sRGB hex. `bg` is the palette background.
 
 ```python
 from coloraide import Color
@@ -301,12 +301,12 @@ come from the sections above. Pass levels: *strict* / *default* / *floor*.
 |---|---|---|
 | **L1 Default foreground legible** | \|Lc\| ≥ 75 strict / **≥ 60** default / ≥ 45 floor; also WCAG ≥ 4.5 | APCA body/content; WCAG AA |
 | **L2 Token (accent) legible** | \|Lc\| ≥ 60 strict / **≥ 45** default / ≥ 35 floor. If the role is drawn bold, lower each tier by 10–15 | Corpus median is about 52 on dark; APCA Lc 45 = large/heavy text |
-| **L3 De-emphasised text (comments, docs)** | \|Lc\| ≥ 45 strict / **≥ 30** default (APCA "spot-readable") / ≥ 20 floor; and **at least 10 Lc below** fg | Comments must stay readable but sit visibly lower in the hierarchy |
+| **L3 De-emphasized text (comments, docs)** | \|Lc\| ≥ 45 strict / **≥ 30** default (APCA "spot-readable") / ≥ 20 floor; and **at least 10 Lc below** fg | Comments must stay readable but sit visibly lower in the hierarchy |
 | **L4 Non-text marks (rulers, whitespace, line numbers dim)** | \|Lc\| ≥ 15 | APCA Lc 15 |
-| **D1 Two token colours distinguishable (normal weight)** | `de_text(a, b, p=0.8, s=0.1) ≥ 1.0` (reliable); `de_text(a, b, p=0.5, s=0.1) ≥ 1.0` (just noticeable, the floor). Cross-check: `de_ok ≥ 0.10` reliable / `≥ 0.06` floor; `de_00 ≥ 15` reliable / `≥ 10` floor | Szafir 2018 line model at code-stroke scale; ΔE00 ≈ 126 × ΔEOK near threshold |
-| **D2 Categorically different** (pattern says "different kinds") | D1 passes **and** (hue-name differs **or** \|ΔL_ok\| ≥ 0.12). Hue-name is valid only when both colours have OKLCH C ≥ 0.04; otherwise treat the colour as "grey" | Heer & Stone / Colorgorical: name difference predicts discriminability |
+| **D1 Two token colors distinguishable (normal weight)** | `de_text(a, b, p=0.8, s=0.1) ≥ 1.0` (reliable); `de_text(a, b, p=0.5, s=0.1) ≥ 1.0` (just noticeable, the floor). Cross-check: `de_ok ≥ 0.10` reliable / `≥ 0.06` floor; `de_00 ≥ 15` reliable / `≥ 10` floor | Szafir 2018 line model at code-stroke scale; ΔE00 ≈ 126 × ΔEOK near threshold |
+| **D2 Categorically different** (pattern says "different kinds") | D1 passes **and** (hue-name differs **or** \|ΔL_ok\| ≥ 0.12). Hue-name is valid only when both colors have OKLCH C ≥ 0.04; otherwise treat the color as "gray" | Heer & Stone / Colorgorical: name difference predicts discriminability |
 | **D3 Same family / related** (pattern says "variant of") | same hue-name, \|Δh\| ≤ 25°, and D1 at p = 0.5 passes (visible but related) | — |
-| **D4 Hue carries meaning** | OKLCH C ≥ **0.04** (at least about 1 text-size a/b JND from grey); C ≥ 0.06 for reliable hue naming | §5 derivation |
+| **D4 Hue carries meaning** | OKLCH C ≥ **0.04** (at least about 1 text-size a/b JND from gray); C ≥ 0.06 for reliable hue naming | §5 derivation |
 | **C1 CVD robustness** | Repeat D1 and D2 on `cvd(·, 'deutan')` and `cvd(·, 'protan')` (full severity, Machado or Viénot), and on `cvd(·, 'tritan')` with Brettel. Require D1 at p = 0.5 for pairs that the pattern marks as **must-differ**. Report collapsed pairs, but don't fail the palette on them | 8 % of males are red–green CVD; tritan is rare |
 | **S1 Salience order** | Rank roles by \|Lc\| (and optionally H-K-adjusted OKLab L + chroma). The pattern's emphasis order must hold with margins of **≥ 7.5 Lc** between adjacent tiers | Roughly half of the APCA tier spacing (15) |
 | **B1 Background tints** (selection, current line, diff bg) | ΔEOK(bg, tint) ≥ 0.02 (visible as an area, CSS JND), and every role in L1–L3 still passes on the tint | Large-area JND; text must stay legible on highlights |
@@ -320,9 +320,9 @@ failing pairs, or merge roles the palette cannot separate.
 
 ## Terms
 
-- **ΔE (Delta E)**: distance between two colours in a colour space. ΔE*ab (1976) is
+- **ΔE (Delta E)**: distance between two colors in a color space. ΔE*ab (1976) is
   Euclidean CIELAB; ΔE00 is CIEDE2000; ΔEOK is Euclidean OKLab (range about 0–1);
-  ΔE_{p,s} is Szafir's size-normalised CIELAB distance.
+  ΔE_{p,s} is Szafir's size-normalized CIELAB distance.
 - **JND (just-noticeable difference)**: the difference noticed in a criterion fraction
   of trials (usually 50 %). **ND(p, s)**: the difference noticed by p % of viewers for a
   mark of size s.
@@ -330,26 +330,26 @@ failing pairs, or merge roles the palette cannot separate.
   ~100 dpi display. 1′ (arcminute) = 1/60°.
 - **Lightness (L*, L_ok)**: perceived brightness relative to white. **Luminance (Y)**:
   physical, linear-light value used by WCAG and APCA.
-- **Chroma (C)**: colourfulness relative to a grey of the same lightness (OKLCH C,
+- **Chroma (C)**: colorfulness relative to a gray of the same lightness (OKLCH C,
   CIELAB C*). **Saturation** is chroma relative to lightness. **Hue (h)**: angle in a/b.
 - **Contrast ratio (WCAG)**: (Y1 + 0.05)/(Y2 + 0.05), range 1–21.
 - **Lc (lightness contrast, APCA)**: perceptual contrast value, about −108 to +106.
   Sign gives polarity (negative = light text on dark). Thresholds 90/75/60/45/30/15.
 - **Polarity**: dark-on-light (positive/normal) vs light-on-dark (negative/reverse).
-- **CVD (colour vision deficiency)**. Protan = L-cone, deutan = M-cone, tritan = S-cone.
+- **CVD (color vision deficiency)**. Protan = L-cone, deutan = M-cone, tritan = S-cone.
   "-opia" means the cone type is missing (dichromat); "-omaly" means it is shifted
   (anomalous trichromat, has a severity).
-- **Confusion line**: set of colours a dichromat cannot tell apart.
-- **Basic colour term**: one of Berlin & Kay's 11 monolexemic, general-purpose colour
+- **Confusion line**: set of colors a dichromat cannot tell apart.
+- **Basic color term**: one of Berlin & Kay's 11 monolexemic, general-purpose color
   names. **Name distance**: Heer & Stone's Hellinger distance between name
   distributions.
-- **H-K effect**: saturated colours look brighter than their luminance predicts.
-  **Hunt effect**: colourfulness increases with luminance. **Abney effect**: hue shifts
-  when white is added. **Simultaneous contrast**: the surround shifts perceived colour
+- **H-K effect**: saturated colors look brighter than their luminance predicts.
+  **Hunt effect**: colorfulness increases with luminance. **Abney effect**: hue shifts
+  when white is added. **Simultaneous contrast**: the surround shifts perceived color
   away from itself.
 - **Spatial frequency (c/deg)**: cycles per degree. Fine text strokes are high-frequency,
   where chromatic sensitivity is low.
-- **Gamut mapping / `fit`**: bringing an out-of-gamut colour into sRGB. Needed after CVD
+- **Gamut mapping / `fit`**: bringing an out-of-gamut color into sRGB. Needed after CVD
   simulation and OKLCH edits.
 
 ## Verified library facts (2026-10-23)

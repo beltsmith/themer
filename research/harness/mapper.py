@@ -6,10 +6,10 @@
 
 Steps, as implemented:
  1. Classify. surface = bg, default ink = fg. Inks = palette slots minus surfaces
-    (base00/01/02/10/11, cursor/selection colours). Accent candidates = inks with OKLCH C >= 0.06
-    (D4 reliable naming); greys = C < 0.04. reserve_diag (default OFF; opt-in, P:I9): the error colour
+    (base00/01/02/10/11, cursor/selection colors). Accent candidates = inks with OKLCH C >= 0.06
+    (D4 reliable naming); grays = C < 0.04. reserve_diag (default OFF; opt-in, P:I9): the error color
     (base08 / ANSI red / most chromatic red ink) and every candidate not D2 from it are removed;
-    the error colour is kept for the diagnostic layer only.
+    the error color is kept for the diagnostic layer only.
  2. Derive. Each accent is shifted in OKLCH L (away from bg, gamut-fitted) toward the salient
     tier target |Lc| 45; the shift is capped at fidelity ΔE_OK <= MAX_FID (0.05). A candidate is
     kept if it then passes CS:L2 floor (|Lc| >= 35). Candidates within ΔE_OK 0.01 are merged;
@@ -17,13 +17,13 @@ Steps, as implemented:
     high chroma).
  3. Capacity = size of the largest set of candidates that are pairwise D2 (categorically
     distinct, D1 at the floor p=.5) AND each D2 from the default ink (fg). Exact max clique.
-    CVD capacity: the same on simulated colours (fg, bg simulated too).
+    CVD capacity: the same on simulated colors (fg, bg simulated too).
  4. Ladder. Hue families are dropped in ascending `ladder` rank until required <= capacity;
     roles of dropped families follow `fallback` (mapper_common.effective_styles).
  5. Assign. Enumerate every k-clique (k = kept families; capped at MAX_CLIQUES, best nodes
-    first) × every permutation, and maximise
+    first) × every permutation, and maximize
         pair  = Σ_{f<g} Â(f,g) · s(i_f, i_g)  +  Σ_f Â(f,∅) · s(i_f, fg)
-                with Â = adjacency×weight between the families' roles (normalised to sum 1),
+                with Â = adjacency×weight between the families' roles (normalized to sum 1),
                 s = 0.8·clip(D2 margin normal)/2 + 0.2·clip(D2 margin deutan)/2, clip to [-1, 2]
       + fit   = mode A: (Spearman(need rank, accent salience rank) + 1)/2,
                         need(f) = ink-weighted mean beacon value / ink share (weights.yaml, role_stats)
@@ -33,7 +33,7 @@ Steps, as implemented:
     (same fidelity cap); variant lightness = a palette ink that is D3-related to the accent if
     one exists, else an L shift until D1 floor vs the accent; variant chroma-low = C×0.5 (≥ 0.045);
     faded = mix(fg, bg, t) with |Lc| = 30 (tier target); default = fg.
- 7. evaluate() computes L1–L4, S1, confusion cost (normal + deutan), coloured ink (C2), C1.
+ 7. evaluate() computes L1–L4, S1, confusion cost (normal + deutan), colored ink (C2), C1.
 
 Mode B habit table (from base16 styling.md via notes/02 §7 and the crosswalk's base16 column;
 base24 makes the slot -> hue name mapping explicit: 08 red, 09 orange, 0A yellow, 0B green,
@@ -46,7 +46,7 @@ base24 makes the slot -> hue name mapping explicit: 08 red, 09 orange, 0A yellow
     meta                   preproc/macro ~ base0E/08, decorators ~0D, support/regex = base0C
                                                             cyan .7, pink .6, red .5, purple .5
     field                  variables/properties = base08    red 1, orange .4, pink .4
-    prose                  comments = base03 (grey). No accent is grey, so prefer the low-key
+    prose                  comments = base03 (gray). No accent is gray, so prefer the low-key
                            hues builders use for comments   brown .6, cyan .4, green .3, blue .3
     oddball                TODO: no base16 rule; red/yellow is the common convention
                                                             red 1, yellow .7, orange .7
@@ -61,7 +61,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import colour as K  # noqa: E402
+import color as K  # noqa: E402
 import mapper_common as M  # noqa: E402
 
 MAX_FID = 0.05
@@ -94,7 +94,7 @@ def palette_inks(p):
     """[(slot, hex)] candidate inks (surfaces removed, deduplicated by hex)."""
     seen = set()
     out = []
-    for slot, hx in p['colours'].items():
+    for slot, hx in p['colors'].items():
         if slot in SURFACE_SLOTS:
             continue
         hx = K.norm(hx)
@@ -105,11 +105,11 @@ def palette_inks(p):
     return out
 
 
-def error_colour(p):
-    """The palette's diagnostic/error colour (P:I9): base08 for base16/base24, ANSI `red` for ansi16;
+def error_color(p):
+    """The palette's diagnostic/error color (P:I9): base08 for base16/base24, ANSI `red` for ansi16;
     if that slot is missing or achromatic (C < 0.06), the most chromatic ink named red. (slot, hex) or None."""
     slot = 'red' if p['family'] == 'ansi16' else 'base08'
-    hx = p['colours'].get(slot)
+    hx = p['colors'].get(slot)
     if hx and K.oklch(K.norm(hx))[1] >= K.NAME_C:
         return slot, K.norm(hx)
     reds = [(K.oklch(h)[1], sl, h) for sl, h in palette_inks(p) if K.hue_name(h) == 'red' and K.oklch(h)[1] >= K.NAME_C]
@@ -129,11 +129,11 @@ def cand_kw(s):
 
 
 def candidates(p, max_fid=MAX_FID, target=45.0, floor=35.0, reserve_diag=RESERVE_DIAG, min_c=K.NAME_C, strict=False):
-    """Accent candidates. reserve_diag: drop the error colour and every candidate that is not D2 from it
+    """Accent candidates. reserve_diag: drop the error color and every candidate that is not D2 from it
     (it stays available to the diagnostic layer only). With strict (draft 2), D2 needs a different hue
     name, so the whole error hue name is reserved. min_c: chroma required after derivation."""
     bg = K.norm(p['bg'])
-    err = error_colour(p) if reserve_diag else None
+    err = error_color(p) if reserve_diag else None
     out = []
     for slot, src in palette_inks(p):
         L, C, h = K.oklch(src)
@@ -142,7 +142,7 @@ def candidates(p, max_fid=MAX_FID, target=45.0, floor=35.0, reserve_diag=RESERVE
         if err and src == err[1]:
             continue
         hx, v, fid = K.shift_l_to_lc(src, bg, target, max_fid=max_fid) if max_fid > 0 else (src, K.alc(src, bg), 0.0)
-        if v < floor or K.oklch(hx)[1] < max(K.GREY_C, min_c if min_c > K.NAME_C else 0):
+        if v < floor or K.oklch(hx)[1] < max(K.GRAY_C, min_c if min_c > K.NAME_C else 0):
             continue
         if err and not K.d2(hx, err[1], strict_name=strict):
             continue
@@ -270,7 +270,7 @@ def family_need(s, kept, styles):
 
 
 def family_pair_weights(s, kept, styles):
-    """Â(f,g) and Â(f,∅) from role adjacency × weight, normalised to sum 1."""
+    """Â(f,g) and Â(f,∅) from role adjacency × weight, normalized to sum 1."""
     fams = list(kept)
     idx = {f: i for i, f in enumerate(fams)}
     n = len(fams)
@@ -417,11 +417,11 @@ def dim_faded(fg, bg, tiers):
     return dim, faded, info
 
 
-def quiet_colour(acc, fg, bg, avoid, crange=QUIET_C, level='reliable'):
+def quiet_color(acc, fg, bg, avoid, crange=QUIET_C, level='reliable'):
     """Draft 2.1 quiet tier: the family accent's hue with chroma in `crange` ([0.05, 0.09]) and |Lc| within 15 of fg,
-    D1 at `level` (reliable, p=.8) from fg and from every colour in `avoid` (dim + other quiet colours in use).
+    D1 at `level` (reliable, p=.8) from fg and from every color in `avoid` (dim + other quiet colors in use).
     Candidates: OKLab mix(acc, fg, t), t in [0, 1] step .02, plus OKLCH (fg's L +/- .10, C in range, acc hue).
-    Returns the most fg-like passing colour (min dE_OK to fg), or None (failure: recorded by the caller)."""
+    Returns the most fg-like passing color (min dE_OK to fg), or None (failure: recorded by the caller)."""
     f = K.alc(fg, bg)
     Lf = K.oklch(fg)[0]
     ha = K.oklch(acc)[2]
@@ -473,7 +473,7 @@ def creator_candidates(p, assign, max_fid, target=45.0):
     bg = K.norm(p['bg'])
     out = {}
     for f, slot in assign.items():
-        src = K.norm(p['colours'][slot])
+        src = K.norm(p['colors'][slot])
         hx, v, fid = K.shift_l_to_lc(src, bg, target, max_fid=max_fid) if max_fid > 0 else (src, K.alc(src, bg), 0.0)
         L, C, h = K.oklch(hx)
         out[f] = {'slot': slot, 'src': src, 'hex': hx, 'lc': v, 'fid': fid, 'name': K.hue_name(hx), 'C': C, 'L': L}
@@ -532,9 +532,9 @@ def _lch(L, C, h):
     return K.from_oklch(round(float(L), 4), round(float(C), 4), round(float(h), 2))
 
 
-def recessive_colour(acc, fg, bg, avoid, below=REC_BELOW, crange=REC_C, level='reliable', max_sal=None):
+def recessive_color(acc, fg, bg, avoid, below=REC_BELOW, crange=REC_C, level='reliable', max_sal=None):
     """Draft 3 recessive tier: the accent's OKLCH hue, lightness moved so |Lc| is `below` (6–18) under fg's, C in `crange`
-    ([0.04, 0.12], measured after gamut fit). Must be D1 at `level` (reliable) from fg and every colour in `avoid` (dim,
+    ([0.04, 0.12], measured after gamut fit). Must be D1 at `level` (reliable) from fg and every color in `avoid` (dim,
     faded). Among passing points, the one with the largest de_text(p=.8) from fg. Returns (hex or None, info)."""
     f = K.alc(fg, bg)
     Lf = K.oklch(fg)[0]
@@ -566,8 +566,8 @@ def recessive_colour(acc, fg, bg, avoid, below=REC_BELOW, crange=REC_C, level='r
 def quiet_joint(accs, fg, bg, avoid, order, crange=QUIET3_C, lc_within=QUIET3_LC, level='reliable'):
     """Draft 3 quiet tier for several families at once. accs = {family: accent hex}; order = families, dropped first
     first (ascending keep). Each family's candidates: accent hue, C in `crange`, |Lc − Lc_fg| <= lc_within, D1 (`level`)
-    from fg and every colour in `avoid` (recessive, dim). Pairwise: every two quiet colours D1 at `level`.
-    Coordinate search over the candidate grids maximising (−Σ pairwise violation, min(QUIET_CAP, min margin),
+    from fg and every color in `avoid` (recessive, dim). Pairwise: every two quiet colors D1 at `level`.
+    Coordinate search over the candidate grids maximizing (−Σ pairwise violation, min(QUIET_CAP, min margin),
     −Σ ΔE_OK to fg), two starts. If a violation remains, the family in the most violations (ties: lowest keep) fails
     and the search reruns without it. Returns {family: hex or None}, {family: reason}."""
     p = 0.8 if level == 'reliable' else 0.5
@@ -640,7 +640,7 @@ def quiet_joint(accs, fg, bg, avoid, order, crange=QUIET3_C, lc_within=QUIET3_LC
                 cnt[a] += 1 - m * 1e-3
                 cnt[b] += 1 - m * 1e-3
         worst = max(live, key=lambda x: (cnt[x], -live.index(x)))
-        fail[worst] = 'not distinct from another quiet colour'
+        fail[worst] = 'not distinct from another quiet color'
         live.remove(worst)
     out = {x: None for x in accs}
     if live:
@@ -672,7 +672,7 @@ def _reader_fill(p, s, styles, fam_out, reserve_diag, fg, bg):
         rc = tuple(rt.get('chroma', REC_C))
         df = rt.get('distinct_from') or ['default', 'dim', 'faded', 'own_loud']   # 3.1: YAML list drives the avoid set
         rav = [{'dim': dim, 'faded': faded, 'own_loud': fam_out[fam]['hex']}[x] for x in df if x in ('dim', 'faded', 'own_loud')]
-        rec_hex, rec = recessive_colour(fam_out[fam]['hex'], fg, bg, rav, below, rc,
+        rec_hex, rec = recessive_color(fam_out[fam]['hex'], fg, bg, rav, below, rc,
                                         rt.get('distinct_level', 'reliable'))
         rec['family'] = fam
         # 3.1: the family's exit role is `strong` (bold), so the comparison gives the loud accent its bold term; the
@@ -774,11 +774,11 @@ def _reader_level(built, key):
 def map_reader(p, setname='reader', mode='C', max_fid=MAX_FID, reserve_diag=RESERVE_DIAG, assign=None, options=None):
     """Draft 3 (reader) mapping with reduced-conformance shedding. Mode C: the creator's slots, levels R0 -> R1 -> R2
     tried in turn. Modes A/B: capacity bounds the starting level (5 hues R0, 4 R1, 3 R2; fewer -> ladder drops,
-    level 'none'). The first level whose loud families, recessive and every quiet colour pass is used; else R3 (quiet
+    level 'none'). The first level whose loud families, recessive and every quiet color pass is used; else R3 (quiet
     failures shed, R2 theme), else R4 (recessive failure shed too), else 'none' (the starting-level theme, failures listed)."""
     s = M.load_set(setname)
     fg, bg = K.norm(p['fg']), K.norm(p['bg'])
-    err = error_colour(p)
+    err = error_color(p)
     hf = M.hue_families(s)
     kw = cand_kw(s)
     if mode == 'C':
@@ -862,8 +862,8 @@ def _hue_gap(h1, h2):
 
 def _binding_try(slot, p, theme, fg, bg):
     """Quiet tint for `slot`'s hue: same quiet_joint search as the other quiet cues, avoiding recessive, dim and every
-    other quiet colour already in the theme. Returns (hex or None, info)."""
-    acc = K.norm(p['colours'][slot])
+    other quiet color already in the theme. Returns (hex or None, info)."""
+    acc = K.norm(p['colors'][slot])
     qd = theme['_set']['tiers']['quiet']
     others = [v['hex'] for v in theme['quiet'].values() if v.get('hex')]
     avoid = [x for x in (theme['tiers'].get('recessive'), theme['tiers']['dim']) if x] + others
@@ -897,7 +897,7 @@ def apply_options(theme, p, options=None):
     options = {'binding': slot | 'auto' | None, 'fade_commented_code': bool}.
       binding: `parameter` gets a quiet tint from the slot's hue (family `binding`, tier quiet). It never appears loud, is not a
         hue family (excluded from the hue cap, capacity and shedding) and must be D1-reliable from fg and every other quiet
-        colour (and from dim / recessive); if no tint passes the role stays default ink (theme['binding'].ok False).
+        color (and from dim / recessive); if no tint passes the role stays default ink (theme['binding'].ok False).
       fade_commented_code: `comment.code` uses the faded tier instead of dim."""
     opts = dict(OPTION_DEFAULTS, **(options or {}))
     theme['options'] = {'binding': opts['binding'], 'fade_commented_code': bool(opts['fade_commented_code'])}
@@ -932,7 +932,7 @@ def apply_options(theme, p, options=None):
 
 def map_palette(p, setname='landmark', mode='A', max_fid=MAX_FID, reserve_diag=RESERVE_DIAG, assign=None, options=None):
     """mode 'C' = creator assignment: `assign` = {family: slot} (plus optional label-only `string_override: slot`).
-    Each family uses its assigned slot's colour (lightness-derived to the tier target, fidelity cap max_fid); no ladder
+    Each family uses its assigned slot's color (lightness-derived to the tier target, fidelity cap max_fid); no ladder
     drops; `conformance` is attached instead.
     options (reader only, draft 3.2, all off by default): {'binding': slot | 'auto' | None, 'fade_commented_code': bool};
     see apply_options."""
@@ -942,7 +942,7 @@ def map_palette(p, setname='landmark', mode='A', max_fid=MAX_FID, reserve_diag=R
     v2 = M.is_v2(s)
     kw = cand_kw(s)
     fg, bg = K.norm(p['fg']), K.norm(p['bg'])
-    err = error_colour(p)
+    err = error_color(p)
     hf = M.hue_families(s)
     string_override = None
     if mode == 'C':
@@ -986,7 +986,7 @@ def map_palette(p, setname='landmark', mode='A', max_fid=MAX_FID, reserve_diag=R
     if v2:
         dim, faded, tier_info = dim_faded(fg, bg, tiers)
         fade_t = None
-        # quiet colours, highest-keep family first; each must pass D1 (reliable) vs fg, dim and earlier quiets
+        # quiet colors, highest-keep family first; each must pass D1 (reliable) vs fg, dim and earlier quiets
         qd = tiers['quiet']
         crange = tuple(qd.get('chroma') or QUIET_C)
         qlevel = 'reliable' if qd.get('distinct_level', 'reliable') == 'reliable' else 'floor'
@@ -994,13 +994,13 @@ def map_palette(p, setname='landmark', mode='A', max_fid=MAX_FID, reserve_diag=R
         quiet_fams = [f for f in sorted(fam_out, key=lambda f: -M.rank_of(s, f))
                       if any(st and st.get('family') == f and st.get('tier') == 'quiet' for st in styles.values())]
         for f in quiet_fams:
-            q = quiet_colour(fam_out[f]['hex'], fg, bg, [dim] + [v['hex'] for v in quiet.values() if v['hex']], crange, qlevel)
+            q = quiet_color(fam_out[f]['hex'], fg, bg, [dim] + [v['hex'] for v in quiet.values() if v['hex']], crange, qlevel)
             qfb = s['families'][f].get('quiet_fallback') or {}
             quiet[f] = {'hex': q, 'ok': q is not None, 'fallback': None if q else qfb.get('tier', 'default'),
                         'C': round(K.oklch(q)[1], 3) if q else None,
                         'dlc_fg': round(K.alc(q, bg) - K.alc(fg, bg), 1) if q else None}
         # borrowed quiet tint (quiet_fallback {tier: quiet, family: any_kept}): quiet roles of dropped families, and of
-        # kept families whose own quiet colour failed. Best D1 margin vs fg and dim over the kept accents.
+        # kept families whose own quiet color failed. Best D1 margin vs fg and dim over the kept accents.
         need_borrow = any(st and st.get('quiet_borrow') for st in styles.values()) or any(
             not v['ok'] and v['fallback'] == 'quiet' for v in quiet.values())
         borrow = None
@@ -1008,7 +1008,7 @@ def map_palette(p, setname='landmark', mode='A', max_fid=MAX_FID, reserve_diag=R
             used = [dim] + [v['hex'] for v in quiet.values() if v['hex']]
             best = None
             for f in fam_out:
-                q = quiet_colour(fam_out[f]['hex'], fg, bg, used, crange, qlevel)
+                q = quiet_color(fam_out[f]['hex'], fg, bg, used, crange, qlevel)
                 if q is None:
                     continue
                 m = min(K.de_text(q, fg, 0.8), K.de_text(q, dim, 0.8))
@@ -1311,7 +1311,7 @@ def evaluate(theme, setname=None):
         hx = fg if local else r['fg']
         bold = False if local else st.get('bold', False)
         tier = 'default' if local else (st.get('tier') or 'default')
-        if (fam or st.get('qfrom')) and not local and K.oklch(hx)[1] >= K.GREY_C:
+        if (fam or st.get('qfrom')) and not local and K.oklch(hx)[1] >= K.GRAY_C:
             col += sh
             byfam[fam or st['qfrom']] = byfam.get(fam or st['qfrom'], 0) + sh
         if not local:
@@ -1337,8 +1337,8 @@ def evaluate(theme, setname=None):
     # beacon coverage: beacon value on roles that differ from plain default ink (hue, bold, or a non-default tier)
     cov = sum(v for rid, v in beacon.items() if rid in R and (R[rid]['family'] or R[rid]['bold'] or (R[rid]['tier'] or 'default') != 'default'))
     res['beacon_coverage'] = cov / tot if tot else 0.0
-    res['coloured_ink'] = col
-    res['coloured_ink_by_family'] = byfam
+    res['colored_ink'] = col
+    res['colored_ink_by_family'] = byfam
     res['ink_split'] = split
     res['sal_weighted_ink'] = swi          # C2 headline (draft 2) = salience budget
     res['salience_budget_tier'] = budget_tier

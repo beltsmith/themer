@@ -7,7 +7,7 @@
 ;;
 ;; Snapshot the faces Emacs actually resolved at each character -- after
 ;; font-lock, tree-sitter and (optionally) eglot semantic tokens -- and
-;; draw them as an SVG.  Because the colours come from the live face
+;; draw them as an SVG.  Because the colors come from the live face
 ;; pipeline rather than a hand-tagged sample, the render shows exactly
 ;; what a theme does to real code, including the places where one layer
 ;; overrides another.
@@ -81,8 +81,8 @@ so text stays on the column grid even if this is slightly off."
   :type 'number
   :group 'themer)
 
-(defcustom themer-render-diff-colour nil
-  "Colour of the underline marking what semantic tokens changed.
+(defcustom themer-render-diff-color nil
+  "Color of the underline marking what semantic tokens changed.
 nil means the `shadow' face's foreground."
   :type '(choice (const :tag "Shadow face" nil) color)
   :group 'themer)
@@ -90,7 +90,7 @@ nil means the `shadow' face's foreground."
 ;;;; Snapshot
 
 (defun themer-render--face-list (faces)
-  "Normalise the `face' property value FACES to a list of faces."
+  "Normalize the `face' property value FACES to a list of faces."
   (cond ((null faces) nil)
         ((and (consp faces) (keywordp (car faces))) (list faces))
         ((consp faces) faces)
@@ -202,7 +202,7 @@ characters that look different from REF-LINES are underlined."
          (bg (face-attribute 'default :background nil t))
          (bg (if (stringp bg) bg "black"))
          (fg (face-attribute 'default :foreground nil t))
-         (shadow (or themer-render-diff-colour
+         (shadow (or themer-render-diff-color
                      (let ((s (face-attribute 'shadow :foreground nil t)))
                        (if (stringp s) s fg))))
          (widths (mapcar (lambda (p)

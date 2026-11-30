@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import colour as K  # noqa: E402
+import color as K  # noqa: E402
 import generate as G  # noqa: E402
 
 BG, FG = '#1c1d21', '#dddfe4'
@@ -51,7 +51,7 @@ def test_parse():
     assert exits(G.parse_specs, ['bg=#000000', 'fg=#ffffff', 'syntax=red', 'callable=blue'])     # value missing
     assert exits(G.parse_specs, ['bg=red', 'fg=#ffffff', 'syntax=red', 'callable=blue', 'value=green'])
     assert exits(G.parse_specs, ['syntax?=red'])                     # only type/meta may be optional
-    assert exits(G.parse_specs, ['colour=red'])                      # unknown key
+    assert exits(G.parse_specs, ['color=red'])                      # unknown key
     assert exits(G.parse_specs, ['type=teal'])                       # unknown hue name
 
 
@@ -95,7 +95,7 @@ def test_source():
              ('popout', '#978bf2')]
     pal, names = G.palette_names(slots)
     assert [n for n, _ in pal] == ['bg', 'fg', 'red', 'purple', 'red-binding'], pal
-    assert names['popout'] == 'purple'                               # a repeated colour reuses its entry
+    assert names['popout'] == 'purple'                               # a repeated color reuses its entry
     src = G.el_source('t', 'Doc.', 'desc', 'full', ['meta'], slots)
     body = src[src.index('(reader-theme-deftheme'):src.index(';;; t-theme.el ends here')]
     assert body.count('(') == body.count(')'), body

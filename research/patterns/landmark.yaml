@@ -6,7 +6,7 @@
 #  - Regions vs landmarks. Strings (~15% ink) and comments (~24%) are REGIONS: they need to
 #    be told apart from code (segmentation) but must not be salient. They move to
 #    low-chroma `quiet` (strings) and achromatic `dim` (comments). Loud hue is kept for
-#    rare LANDMARKS only. Fixes C1/C2 (v1: 48% coloured ink, C1 rho -0.35).
+#    rare LANDMARKS only. Fixes C1/C2 (v1: 48% colored ink, C1 rho -0.35).
 #  - Salience = lightness contrast + chroma jointly ("salience" axis), so S1 is checkable.
 #  - Strings are the quiet form of the value hue; escapes/interpolation (the active parts
 #    of a string) and scalar literals/constants are the loud form. No `variant` needed.

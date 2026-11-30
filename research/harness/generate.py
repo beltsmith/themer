@@ -27,10 +27,10 @@ same checks as `reader-theme-derive`. The search:
     the hue name and C >= 0.08. Chosen by coordinate descent on the loud pairs: categorically distinct, then |Lc| >= 45,
     then reliably distinct under deutan/protan, then margins. Refined at the end on the full score.
  3. Popout (TODO ink and default UI accent): a hue name no family or fg uses, |Lc| >= 60 with the background
-    readable on it at Lc 60, furthest from the loud colours.
+    readable on it at Lc 60, furthest from the loud colors.
  4. Parameter tint: the hue whose quiet tint passes and is furthest in hue from the other quiet cues.
 Optional families are dropped when the theme without them reaches a better normal-vision level (shedding would
-give the same faces; dropping lets the remaining families be re-optimised).
+give the same faces; dropping lets the remaining families be re-optimized).
 
 Writes a `reader-theme-deftheme` file (--out, default NAME-theme.el) and prints the report.
 """
@@ -43,7 +43,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import colour as K  # noqa: E402
+import color as K  # noqa: E402
 import mapper as Mp  # noqa: E402
 import mapper_common as M  # noqa: E402
 
@@ -79,7 +79,7 @@ def parse_pair(key, value, spec, optional):
         if v not in NAMES and not (k == 'binding' and v == 'none'):
             sys.exit(f'{k}: {value!r} is neither a hue name ({", ".join(NAMES)}) nor a hex')
     if k in ('bg', 'fg') and not v.startswith('#'):
-        sys.exit(f'{k} must be a hex colour')
+        sys.exit(f'{k} must be a hex color')
     spec[k] = v
     if opt:
         optional.add(k)
@@ -182,7 +182,7 @@ def loud_score(sel, bg):
 
 
 def descend(cands, start, score):
-    """Coordinate descent over {family: [options]} from `start`, maximising score(sel)."""
+    """Coordinate descent over {family: [options]} from `start`, maximizing score(sel)."""
     sel, cur = dict(start), score(start)
     for _ in range(10):
         moved = False
@@ -200,7 +200,7 @@ def descend(cands, start, score):
 
 
 def fit(cands, bg):
-    """One loud colour per family: descent on loud_score from two starts (all near Lc 60; alternately 50 / 70)."""
+    """One loud color per family: descent on loud_score from two starts (all near Lc 60; alternately 50 / 70)."""
     best = None
     for targets in ((60,), (50, 70)):
         start = {f: min(c, key=lambda h: abs(K.alc(h, bg) - targets[i % len(targets)]))
@@ -222,7 +222,7 @@ def palette(base, loud, popout=None):
     if popout:
         cols['popout'] = popout
     return {'id': 'generated', 'family': 'generated', 'variant': '', 'bg': base['bg'], 'fg': base['fg'],
-            'colours': cols}
+            'colors': cols}
 
 
 def theme(base, loud, popout=None):
@@ -286,7 +286,7 @@ def search(base, fams, log):
         if not moved:
             break
     if best is None:
-        sys.exit(f'no loud colours reach the loud tier for {fams} on {base["bg"]}')
+        sys.exit(f'no loud colors reach the loud tier for {fams} on {base["bg"]}')
     # Refine the loud forms on the full score, hues fixed.
     cands = cands_for(cur)
     full = {}
@@ -329,7 +329,7 @@ def pick_popout(want, loud, fg, bg):
 
 
 def pick_binding(want, base, loud, popout, t):
-    """Source colour whose quiet tint (mapper._binding_try) passes, furthest in hue from the other quiet cues and the
+    """Source color whose quiet tint (mapper._binding_try) passes, furthest in hue from the other quiet cues and the
     recessive keywords (both reading-layer tints it sits among)."""
     if want == 'none':
         return None, None
@@ -340,7 +340,7 @@ def pick_binding(want, base, loud, popout, t):
     t['_set'] = SET
     best = None
     for s in srcs:
-        p['colours']['binding'] = s
+        p['colors']['binding'] = s
         hx, _ = Mp._binding_try('binding', p, t, base['fg'], base['bg'])
         gap = min((K.dhue(hx, q) for q in tints), default=180.0) if hx else None
         if hx and (best is None or gap > best[2]):
@@ -395,7 +395,7 @@ def main(argv):
     ap.add_argument('spec', nargs='+', help='KEY=VALUE or a file of "Key value" lines')
     ap.add_argument('--name', default='reader-generated')
     ap.add_argument('--out', help='theme file (default NAME-theme.el)')
-    ap.add_argument('--json', help='also write the chosen colours and the mapper result as JSON')
+    ap.add_argument('--json', help='also write the chosen colors and the mapper result as JSON')
     ap.add_argument('-q', '--quiet', action='store_true')
     a = ap.parse_args(argv)
     spec, optional = parse_specs(a.spec)
@@ -420,7 +420,7 @@ def main(argv):
     bsrc, btint = pick_binding(spec.get('binding'), base, loud, popout, t)
     if bsrc:
         p = palette(base, loud, popout)
-        p['colours']['binding'] = bsrc
+        p['colors']['binding'] = bsrc
         t = Mp.map_reader(p, assign={f: f for f in loud}, options={'binding': 'binding'})
 
     slots = [('bg', base['bg']), ('fg', base['fg'])] + [(f, loud[f]) for f in FAMILIES if f in loud]

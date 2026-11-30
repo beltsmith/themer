@@ -7,7 +7,7 @@
 ;;
 ;; Real buffers of code, one per language, showing a set of faces without
 ;; enabling a theme.  A buffer that owns samples (a theme form, say) shows
-;; them with `themer-samples-show' and colours them with
+;; them with `themer-samples-show' and colors them with
 ;; `themer-samples-update', given an alist (FACE . ATTRIBUTES).
 ;;
 ;; Each sample file is copied into a directory of the owner's own and
@@ -186,7 +186,7 @@ Skipped when BUF is managed already, by the user's hooks."
                     (program (car-safe (nth 3 contact)))
                     ((or (not (stringp program)) (executable-find program))))
           ;; Eglot manages the buffer, and paints its tokens, once the
-          ;; server has initialised.
+          ;; server has initialized.
           (let ((eglot-sync-connect nil))
             (apply #'eglot contact)))))))
 

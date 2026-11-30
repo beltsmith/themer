@@ -1,4 +1,4 @@
-;;; reader-theme.el --- Themes that follow the reader colouring standard -*- lexical-binding: t; -*-
+;;; reader-theme.el --- Themes that follow the reader coloring standard -*- lexical-binding: t; -*-
 
 ;; Author: beltsmith <me@alexgirdler.com>
 ;; Version: 0.1.0
@@ -17,13 +17,13 @@
 ;;    [:binding HEX] [:popout HEX] [:accent HEX]
 ;;    [:error HEX] [:warning HEX] [:added HEX] [:removed HEX])
 ;;
-;; A spec may also define its colours once in a palette, an ordered list
+;; A spec may also define its colors once in a palette, an ordered list
 ;; of named entries, and name them in the slots:
 ;;
 ;;   (:palette ((bg "#282828") (fg "#d5c4a1") (red "#fb4934") ...)
 ;;    :bg bg :fg fg :syntax red ...)
 ;;
-;; `reader-theme-resolve' replaces the names with their colours before
+;; `reader-theme-resolve' replaces the names with their colors before
 ;; anything is derived.
 ;;
 ;; `reader-theme-derive' turns that into every salience tier (faded, dim,
@@ -36,28 +36,28 @@
 ;;   `reader-theme-new'          create a theme in a form (reader-theme-form.el)
 ;;   `reader-theme-edit'         edit a theme file in the same form
 ;;   `reader-theme-check'        show the conformance report
-;;   `reader-theme-export'       write a standalone theme with baked colours
+;;   `reader-theme-export'       write a standalone theme with baked colors
 ;;   `reader-theme-treesit-mode' extra tree-sitter rules for exits, type
 ;;                               definitions, decorators, module-level
 ;;                               bindings, constant definitions, TODO
 ;;                               markers and (optionally) commented-out code
 ;;
 ;; The tools it builds on (preview, render, the OKLCH picker, the code
-;; samples and the colour maths) are the themer library.
+;; samples and the color maths) are the themer library.
 
 ;;; Code:
 
 (require 'cl-lib)
 (require 'subr-x)
 (require 'treesit)
-(require 'themer-colour)
+(require 'themer-color)
 
 (declare-function treesit-primary-parser "treesit")
 
 ;;;; Options
 
 (defgroup reader-theme nil
-  "Themes that follow the reader colouring standard."
+  "Themes that follow the reader coloring standard."
   :group 'faces
   :prefix "reader-theme-")
 
@@ -74,6 +74,18 @@ The detection is heuristic (see `reader-theme-commented-code-p')."
 
 (defcustom reader-theme-italic-comments nil
   "Non-nil means comments are italic (the standard allows italic for prose)."
+  :type 'boolean
+  :group 'reader-theme)
+
+(defcustom reader-theme-eglot-semantic-tokens t
+  "Non-nil means tree-sitter's faces win over eglot's semantic tokens.
+Eglot puts its semantic-token faces in front of tree-sitter's, so left
+to itself it hides the reader's finer distinctions.  When non-nil, most
+semantic-token faces are left empty so the tree-sitter face underneath
+shows through; only what tree-sitter can't know (parameter uses, enum
+members, macro uses, namespaces, deprecation) is colored, and tokens
+some servers mislabel are fixed up.  When nil, eglot's own faces are
+left alone."
   :type 'boolean
   :group 'reader-theme)
 
@@ -213,7 +225,7 @@ the themes themselves load the rest.  Return the directories added."
 (defconst reader-theme-slots
   '(:bg :fg :syntax :callable :type :value :meta :binding :popout :accent
     :error :warning :added :removed)
-  "The colour slots of a spec, in canonical order.")
+  "The color slots of a spec, in canonical order.")
 
 (defun reader-theme-palette-name-p (x)
   "Non-nil if X can name a palette entry: a symbol other than nil, t or a keyword."
@@ -225,7 +237,7 @@ Signal an error if the :palette list is malformed."
   (let (out)
     (dolist (e (plist-get spec :palette))
       (unless (and (consp e) (reader-theme-palette-name-p (car e))
-                   (themer-colour-hex-p (cadr e)) (null (cddr e)))
+                   (themer-color-hex-p (cadr e)) (null (cddr e)))
         (error "Reader spec: palette entries are (NAME \"#rrggbb\"), got %S" e))
       (when (assq (car e) out)
         (error "Reader spec: palette entry %s is defined twice" (car e)))
@@ -233,7 +245,7 @@ Signal an error if the :palette list is malformed."
     (nreverse out)))
 
 (defun reader-theme-resolve (spec)
-  "SPEC with each palette name replaced by its colour, and :palette dropped.
+  "SPEC with each palette name replaced by its color, and :palette dropped.
 Slots holding a hex string are kept as they are.  Signal an error for a
 name the palette doesn't define."
   (let ((pal (reader-theme-palette spec)) out)
@@ -254,31 +266,31 @@ name the palette doesn't define."
            when (and (memq k reader-theme-slots) (eq v name)) collect k))
 
 (defun reader-theme--spec-get (spec key)
-  "Normalised hex for KEY in resolved SPEC, or nil."
+  "Normalized hex for KEY in resolved SPEC, or nil."
   (when-let* ((v (plist-get spec key)))
-    (themer-colour-norm v)))
+    (themer-color-norm v)))
 
 (defun reader-theme--fixed (spec key bg)
   "Hex for fixed-convention KEY of SPEC, with a default derived for BG."
   (or (reader-theme--spec-get spec key)
-      (let ((l (if (themer-colour-dark-p bg) 0.68 0.52)))
+      (let ((l (if (themer-color-dark-p bg) 0.68 0.52)))
         (pcase key
-          (:error (themer-colour-from-oklch l 0.17 27))
+          (:error (themer-color-from-oklch l 0.17 27))
           (:removed (reader-theme--fixed spec :error bg))
-          (:warning (themer-colour-from-oklch (+ l 0.1) 0.15 80))
-          (:added (themer-colour-from-oklch l 0.15 145))))))
+          (:warning (themer-color-from-oklch (+ l 0.1) 0.15 80))
+          (:added (themer-color-from-oklch l 0.15 145))))))
 
 (defun reader-theme--check-spec (spec)
   "Signal an error unless SPEC has the required keys.
 Palette names are resolved first (`reader-theme-resolve')."
   (let ((spec (reader-theme-resolve spec)))
     (dolist (k '(:bg :fg :syntax :callable :value))
-      (unless (themer-colour-hex-p (plist-get spec k))
+      (unless (themer-color-hex-p (plist-get spec k))
         (error "Reader spec: %s must be a palette name or \"#rrggbb\" string, got %S"
                k (plist-get spec k))))
     (dolist (k '(:type :meta :binding :popout :accent :error :warning :added :removed))
       (when-let* ((v (plist-get spec k)))
-        (unless (themer-colour-hex-p v)
+        (unless (themer-color-hex-p v)
           (error "Reader spec: %s must be a palette name or \"#rrggbb\" string, got %S" k v))))
     spec))
 
@@ -304,7 +316,7 @@ Palette names are resolved first (`reader-theme-resolve')."
                         :bold (and (memq tier '(strong popout)) t)))))
    reader-theme--styles))
 
-;;;; Tier derivation (mapper.py `dim_faded', `recessive_colour', `quiet_joint')
+;;;; Tier derivation (mapper.py `dim_faded', `recessive_color', `quiet_joint')
 
 (defun reader-theme--arange (start stop step)
   "Like numpy.arange: START + i*STEP below STOP."
@@ -322,49 +334,49 @@ Palette names are resolved first (`reader-theme-resolve')."
 
 (defun reader-theme--lch (l c h)
   "Hex for OKLCH (L C H), rounded as mapper.py `_lch' does."
-  (themer-colour-from-oklch (reader-theme--round l 4) (reader-theme--round c 4)
+  (themer-color-from-oklch (reader-theme--round l 4) (reader-theme--round c 4)
                             (reader-theme--round h 2)))
 
 (defun reader-theme--dim-faded (fg bg)
   "Plist with :dim, :faded and their checks for FG on BG."
-  (let* ((f (themer-colour-alc fg bg))
+  (let* ((f (themer-color-alc fg bg))
          (target (min 45 (- f 10)))
-         (dim (themer-colour-cap-chroma (car (themer-colour-fade-to-lc fg bg target)) 0.04))
-         (dlc (themer-colour-alc dim bg))
+         (dim (themer-color-cap-chroma (car (themer-color-fade-to-lc fg bg target)) 0.04))
+         (dlc (themer-color-alc dim bg))
          (tt (min 30 (- dlc 1)))
          faded)
     (while (and (not faded) (>= tt 15))
-      (let ((fd (themer-colour-cap-chroma (car (themer-colour-fade-to-lc fg bg tt)) 0.03)))
-        (if (themer-colour-d1 fd dim)
+      (let ((fd (themer-color-cap-chroma (car (themer-color-fade-to-lc fg bg tt)) 0.03)))
+        (if (themer-color-d1 fd dim)
             (setq faded fd)
           (setq tt (1- tt)))))
     (let ((faded-ok (and faded t)))
       (unless faded
-        (setq faded (themer-colour-cap-chroma (car (themer-colour-fade-to-lc fg bg 15)) 0.03)))
+        (setq faded (themer-color-cap-chroma (car (themer-color-fade-to-lc fg bg 15)) 0.03)))
       (list :dim dim :faded faded :dim-lc dlc
             :dim-floor-ok (>= dlc 19.5)
             :dim-below-ok (>= (- f dlc) 9.5)
-            :faded-lc (themer-colour-alc faded bg)
+            :faded-lc (themer-color-alc faded bg)
             :faded-distinct-ok faded-ok))))
 
 (defun reader-theme--recessive (acc fg bg avoid)
   "Recessive form of accent ACC for FG on BG, distinct from AVOID, or nil.
 The point with the largest text difference from FG among those 6-18 Lc
 below FG with chroma 0.04-0.12 and reliably distinct from FG and AVOID."
-  (let* ((f (themer-colour-alc fg bg))
-         (lf (car (themer-colour-oklch fg)))
-         (ha (nth 2 (themer-colour-oklch acc)))
+  (let* ((f (themer-color-alc fg bg))
+         (lf (car (themer-color-oklch fg)))
+         (ha (nth 2 (themer-color-oklch acc)))
          best best-m)
     (dolist (c (reader-theme--grid 0.04 0.12))
       (dolist (l (reader-theme--arange (max 0.0 (- lf 0.35)) (+ (min 1.0 (+ lf 0.35)) 1e-9) 0.01))
         (let* ((q (reader-theme--lch l c ha))
-               (d (- f (themer-colour-alc q bg)))
-               (qc (nth 1 (themer-colour-oklch q))))
+               (d (- f (themer-color-alc q bg)))
+               (qc (nth 1 (themer-color-oklch q))))
           (when (and (<= 6 d 18)
                      (<= (- 0.04 1e-3) qc (+ 0.12 1e-3))
-                     (themer-colour-d1 q fg 'reliable)
-                     (cl-every (lambda (a) (themer-colour-d1 q a 'reliable)) avoid))
-            (let ((m (themer-colour-de-text q fg 0.8)))
+                     (themer-color-d1 q fg 'reliable)
+                     (cl-every (lambda (a) (themer-color-d1 q a 'reliable)) avoid))
+            (let ((m (themer-color-de-text q fg 0.8)))
               (when (or (null best) (> m best-m))
                 (setq best q best-m m)))))))
     best))
@@ -375,20 +387,20 @@ Each is the accent's hue with chroma 0.04-0.10 and |Lc| within 12 of FG,
 reliably distinct from FG, AVOID and each other, on BG.  Coordinate
 search as in mapper.py `quiet_joint'.  Return (RESULT . FAILS): RESULT an
 alist \(FAMILY . HEX-or-nil), FAILS an alist (FAMILY . REASON)."
-  (let* ((f (themer-colour-alc fg bg))
-         (lf (car (themer-colour-oklch fg)))
+  (let* ((f (themer-color-alc fg bg))
+         (lf (car (themer-color-oklch fg)))
          (refs (cons fg avoid))
-         (own-margin (lambda (q) (- (apply #'min (mapcar (lambda (a) (themer-colour-de-text q a 0.8)) refs)) 1)))
+         (own-margin (lambda (q) (- (apply #'min (mapcar (lambda (a) (themer-color-de-text q a 0.8)) refs)) 1)))
          cand fail live sel)
     (pcase-dolist (`(,fam . ,acc) accs)
-      (let ((ha (nth 2 (themer-colour-oklch acc))) pool)
+      (let ((ha (nth 2 (themer-color-oklch acc))) pool)
         (dolist (c (reader-theme--grid 0.04 0.10))
           (dolist (l (reader-theme--arange (max 0.0 (- lf 0.16)) (+ (min 1.0 (+ lf 0.16)) 1e-9) 0.01))
             (let ((q (reader-theme--lch l c ha)))
               (unless (member q pool)
-                (let ((qc (nth 1 (themer-colour-oklch q))))
+                (let ((qc (nth 1 (themer-color-oklch q))))
                   (when (and (<= (- 0.04 1e-3) qc (+ 0.10 1e-3))
-                             (<= (abs (- (themer-colour-alc q bg) f)) 12)
+                             (<= (abs (- (themer-color-alc q bg) f)) 12)
                              (>= (funcall own-margin q) 0))
                     (push q pool)))))))
         (if pool
@@ -398,7 +410,7 @@ alist \(FAMILY . HEX-or-nil), FAILS an alist (FAMILY . REASON)."
     (catch 'found
       (while live
         (let* ((own (mapcar (lambda (x) (cons x (cl-map 'vector own-margin (alist-get x cand)))) live))
-               (fgd (mapcar (lambda (x) (cons x (cl-map 'vector (lambda (q) (themer-colour-de-ok q fg))
+               (fgd (mapcar (lambda (x) (cons x (cl-map 'vector (lambda (q) (themer-color-de-ok q fg))
                                                         (alist-get x cand))))
                             live))
                (pairs (cl-loop for (a . rest) on live append (mapcar (lambda (b) (cons a b)) rest)))
@@ -406,7 +418,7 @@ alist \(FAMILY . HEX-or-nil), FAILS an alist (FAMILY . REASON)."
                              (let ((ca (alist-get (car ab) cand)) (cb (alist-get (cdr ab) cand)))
                                (cons ab (cl-map 'vector
                                                 (lambda (qa)
-                                                  (cl-map 'vector (lambda (qb) (- (themer-colour-de-text qa qb 0.8) 1)) cb))
+                                                  (cl-map 'vector (lambda (qb) (- (themer-color-de-text qa qb 0.8) 1)) cb))
                                                 ca))))
                            pairs))
                (pmv (lambda (ab s) (aref (aref (cdr (assoc ab pm)) (alist-get (car ab) s)) (alist-get (cdr ab) s))))
@@ -434,8 +446,8 @@ alist \(FAMILY . HEX-or-nil), FAILS an alist (FAMILY . REASON)."
                                 (cons x (funcall argmax
                                                  (if (eq start 'own)
                                                      (alist-get x own)
-                                                   (cl-map 'vector (lambda (q) (- (nth 1 (themer-colour-oklch q))
-                                                                                  (* 0.01 (themer-colour-de-ok q fg))))
+                                                   (cl-map 'vector (lambda (q) (- (nth 1 (themer-color-oklch q))
+                                                                                  (* 0.01 (themer-color-de-ok q fg))))
                                                            (alist-get x cand))))))
                               live))
                    (cur (funcall score s))
@@ -465,7 +477,7 @@ alist \(FAMILY . HEX-or-nil), FAILS an alist (FAMILY . REASON)."
             ;; Most violations; ties go to the family shed first.
             (dolist (x live)
               (when (> (alist-get x cnt) (alist-get worst cnt)) (setq worst x)))
-            (push (cons worst "not distinct from another quiet colour") fail)
+            (push (cons worst "not distinct from another quiet color") fail)
             (setq live (remq worst live))))))
     (cons (mapcar (lambda (x)
                     (cons (car x) (and (memq (car x) live)
@@ -480,30 +492,30 @@ alist \(FAMILY . HEX-or-nil), FAILS an alist (FAMILY . REASON)."
   (cl-loop for fam in (append reader-theme-families '(binding))
            for src = (reader-theme--spec-get spec (intern (format ":%s" fam)))
            when src
-           collect (pcase-let ((`(,hex ,lc ,fid) (themer-colour-shift-l-to-lc
+           collect (pcase-let ((`(,hex ,lc ,fid) (themer-color-shift-l-to-lc
                                                   src bg 45 reader-theme--max-fid)))
                      (cons fam (list :src src :hex hex :lc lc :fid fid
-                                     :name (themer-colour-hue-name hex))))))
+                                     :name (themer-color-hue-name hex))))))
 
 (defun reader-theme--popout (spec loud fg bg)
-  "Popout ink for SPEC: :popout, or the first fixed colour whose hue is unused.
+  "Popout ink for SPEC: :popout, or the first fixed color whose hue is unused.
 LOUD is the family accent alist; FG and BG the default ink and background.
 Return (HEX . SPARE-P)."
-  (let* ((used (cons (themer-colour-hue-name fg)
+  (let* ((used (cons (themer-color-hue-name fg)
                      (mapcar (lambda (x) (plist-get (cdr x) :name)) loud)))
          (cands (delq nil (list (reader-theme--spec-get spec :popout)
                                 (reader-theme--fixed spec :warning bg)
                                 (reader-theme--fixed spec :error bg)
                                 (reader-theme--fixed spec :added bg))))
-         (shift (lambda (h) (car (themer-colour-shift-l-to-lc h bg 45 reader-theme--max-fid))))
-         (pick (cl-find-if (lambda (h) (not (memq (themer-colour-hue-name (funcall shift h)) used)))
+         (shift (lambda (h) (car (themer-color-shift-l-to-lc h bg 45 reader-theme--max-fid))))
+         (pick (cl-find-if (lambda (h) (not (memq (themer-color-hue-name (funcall shift h)) used)))
                            cands)))
     (if pick
         (cons (funcall shift pick) t)
       (cons (funcall shift (car cands)) nil))))
 
 (defun reader-theme--accent (spec loud)
-  "The UI accent of SPEC: :accent, else :popout, else the callable loud colour.
+  "The UI accent of SPEC: :accent, else :popout, else the callable loud color.
 LOUD is the family accent alist (as `reader-theme--loud').  It is never
 applied to syntax faces."
   (or (reader-theme--spec-get spec :accent)
@@ -583,9 +595,9 @@ applied to syntax faces."
                          append (mapcar
                                  (lambda (bb)
                                    (let* ((ha (funcall hex a)) (hb (funcall hex bb))
-                                          (n (themer-colour-d2 ha hb nil t))
-                                          (d (themer-colour-d1 (themer-colour-cvd ha 'deutan) (themer-colour-cvd hb 'deutan) 'reliable))
-                                          (p (themer-colour-d1 (themer-colour-cvd ha 'protan) (themer-colour-cvd hb 'protan) 'reliable)))
+                                          (n (themer-color-d2 ha hb nil t))
+                                          (d (themer-color-d1 (themer-color-cvd ha 'deutan) (themer-color-cvd hb 'deutan) 'reliable))
+                                          (p (themer-color-d1 (themer-color-cvd ha 'protan) (themer-color-cvd hb 'protan) 'reliable)))
                                      (list (cons a bb) :normal n :deutan d :protan p)))
                                  rest)))
          (l2 (mapcar (lambda (f)
@@ -593,7 +605,7 @@ applied to syntax faces."
                                                         (let ((st (cdr r)))
                                                           (when (and (eq (plist-get st :family) f)
                                                                      (memq (plist-get st :tier) reader-theme--loud-tiers))
-                                                            (themer-colour-lc-tier (themer-colour-alc (funcall hex f) bg)
+                                                            (themer-color-lc-tier (themer-color-alc (funcall hex f) bg)
                                                                                    'L2 (plist-get st :bold)))))
                                                       styles))))
                          (cons f (if tiers
@@ -650,12 +662,12 @@ GATING nil means it doesn't affect the level."
   "Every MUST/SHOULD of PATTERNS.md §1-§4 for build B of SPEC."
   (let* ((c (plist-get b :checks))
          (ti (plist-get b :tiers-info))
-         (f (themer-colour-alc fg bg))
+         (f (themer-color-alc fg bg))
          (dim (plist-get b :dim)) (faded (plist-get b :faded))
          (rec (plist-get b :recessive))
          (fam-out (plist-get b :families))
-         (chroma (lambda (h) (nth 1 (themer-colour-oklch h))))
-         (lc (lambda (h) (themer-colour-alc h bg)))
+         (chroma (lambda (h) (nth 1 (themer-color-oklch h))))
+         (lc (lambda (h) (themer-color-alc h bg)))
          (fmt (lambda (h) (format "%s Lc %.1f C %.3f" h (funcall lc h) (funcall chroma h))))
          (fixed (lambda (k) (reader-theme--fixed spec k bg)))
          (popout (plist-get b :popout))
@@ -663,14 +675,14 @@ GATING nil means it doesn't affect the level."
          (checks
           (append
            (list
-            (reader-theme--check 'error-red "§1" 'MUST (eq (themer-colour-hue-name (funcall fixed :error)) 'red)
-                                  (format "error %s is %s" (funcall fixed :error) (themer-colour-hue-name (funcall fixed :error))))
-            (reader-theme--check 'warning-yellow "§1" 'SHOULD (memq (themer-colour-hue-name (funcall fixed :warning)) '(yellow orange brown))
-                                  (format "warning %s is %s" (funcall fixed :warning) (themer-colour-hue-name (funcall fixed :warning))))
-            (reader-theme--check 'added-green "§1" 'MUST (eq (themer-colour-hue-name (funcall fixed :added)) 'green)
-                                  (format "added %s is %s" (funcall fixed :added) (themer-colour-hue-name (funcall fixed :added))))
-            (reader-theme--check 'removed-red "§1" 'MUST (eq (themer-colour-hue-name (funcall fixed :removed)) 'red)
-                                  (format "removed %s is %s" (funcall fixed :removed) (themer-colour-hue-name (funcall fixed :removed))))
+            (reader-theme--check 'error-red "§1" 'MUST (eq (themer-color-hue-name (funcall fixed :error)) 'red)
+                                  (format "error %s is %s" (funcall fixed :error) (themer-color-hue-name (funcall fixed :error))))
+            (reader-theme--check 'warning-yellow "§1" 'SHOULD (memq (themer-color-hue-name (funcall fixed :warning)) '(yellow orange brown))
+                                  (format "warning %s is %s" (funcall fixed :warning) (themer-color-hue-name (funcall fixed :warning))))
+            (reader-theme--check 'added-green "§1" 'MUST (eq (themer-color-hue-name (funcall fixed :added)) 'green)
+                                  (format "added %s is %s" (funcall fixed :added) (themer-color-hue-name (funcall fixed :added))))
+            (reader-theme--check 'removed-red "§1" 'MUST (eq (themer-color-hue-name (funcall fixed :removed)) 'red)
+                                  (format "removed %s is %s" (funcall fixed :removed) (themer-color-hue-name (funcall fixed :removed))))
             (reader-theme--check 'faded-lc "§2" 'MUST (>= (funcall lc faded) 15)
                                   (format "faded %s; Lc ≥ 15" (funcall fmt faded)) t)
             (reader-theme--check 'faded-target "§2" 'SHOULD
@@ -683,7 +695,7 @@ GATING nil means it doesn't affect the level."
                                   (format "Lc %.1f ≈ 45" (funcall lc dim)))
             (reader-theme--check 'recessive "§2" 'MUST rec
                                   (if rec (format "recessive %s; %.1f below default" (funcall fmt rec) (- f (funcall lc rec)))
-                                    "no colour 6-18 Lc below default, C 0.04-0.12, reliably distinct from default, dim, faded and the syntax accent")
+                                    "no color 6-18 Lc below default, C 0.04-0.12, reliably distinct from default, dim, faded and the syntax accent")
                                   t)
             (reader-theme--check 'default-lc "§2" 'MUST (>= f 45) (format "fg %s Lc %.1f ≥ 45" fg f) t)
             (reader-theme--check 'default-target "§2" 'SHOULD (>= f 60) (format "fg Lc %.1f ≥ 60" f)))
@@ -718,7 +730,7 @@ GATING nil means it doesn't affect the level."
                    fam-out)
            (list
             (reader-theme--check 'popout "§2" 'SHOULD (cdr popout)
-                                  (format "TODO ink %s (%s) %s" (car popout) (themer-colour-hue-name (car popout))
+                                  (format "TODO ink %s (%s) %s" (car popout) (themer-color-hue-name (car popout))
                                           (if (cdr popout) "uses a hue no family uses" "shares a family hue"))))
            (list
             (reader-theme--check 'accent-lc "§1" 'SHOULD (>= (funcall lc accent) 60)
@@ -728,9 +740,9 @@ GATING nil means it doesn't affect the level."
                                             (if (plist-get spec :popout) " (default: popout)"
                                               " (default: callable)"))))
             (reader-theme--check 'accent-isearch "§1" 'SHOULD
-                                  (>= (abs (themer-colour-alc bg accent)) 60)
+                                  (>= (abs (themer-color-alc bg accent)) 60)
                                   (format "isearch text on the accent: Lc %.1f ≥ 60"
-                                          (abs (themer-colour-alc bg accent)))))
+                                          (abs (themer-color-alc bg accent)))))
            (mapcar (lambda (e)
                      (reader-theme--check (intern (format "distinct-%s-%s" (caar e) (cdar e))) "§3" 'MUST
                                            (plist-get (cdr e) :normal)
@@ -760,12 +772,12 @@ GATING nil means it doesn't affect the level."
     checks))
 
 (defun reader-theme--binding-gap (hex quiet)
-  "Smallest OKLCH hue distance from HEX to the colours in alist QUIET."
+  "Smallest OKLCH hue distance from HEX to the colors in alist QUIET."
   (when hex
-    (let ((h (nth 2 (themer-colour-oklch hex))))
+    (let ((h (nth 2 (themer-color-oklch hex))))
       (cl-loop for (_ . q) in quiet
                when q
-               minimize (let ((d (mod (abs (- h (nth 2 (themer-colour-oklch q)))) 360)))
+               minimize (let ((d (mod (abs (- h (nth 2 (themer-color-oklch q)))) 360)))
                           (min d (- 360 d)))
                into m
                finally return (or m 180.0)))))
@@ -783,8 +795,8 @@ GATING nil means it doesn't affect the level."
 
 (defun reader-theme--ui (spec bg fg)
   "Background and state tiers for the UI, by OKLab mixing of BG and FG.
-The fixed-convention colours come from SPEC."
-  (let ((m (lambda (a b tt) (themer-colour-mix a b tt))))
+The fixed-convention colors come from SPEC."
+  (let ((m (lambda (a b tt) (themer-color-mix a b tt))))
     (list :subtle (funcall m bg fg 0.06)
           :raised (funcall m bg fg 0.12)
           :strong (funcall m bg fg 0.22)
@@ -798,19 +810,19 @@ The fixed-convention colours come from SPEC."
   "Derive every tier, role and conformance check of reader SPEC.
 Return a plist:
   :roles        alist ROLE -> (:foreground :weight :slant :strike)
-  :tiers        plist of derived colours (:dim :faded :recessive :quiet
+  :tiers        plist of derived colors (:dim :faded :recessive :quiet
                 :loud :popout :binding and the UI tiers)
   :conformance  plist (:level STRING :level-normal SYM :level-cvd SYM
                 :checks LIST :failures LIST :levels ALIST)
-  :spec         SPEC resolved: palette names replaced by their colours
+  :spec         SPEC resolved: palette names replaced by their colors
 The level is reached under normal vision; \"full+cvd\" also meets the CVD
 SHOULDs.  Faces follow the normal-vision level.  Results are cached on
-the resolved colours."
+the resolved colors."
   (setq spec (reader-theme--check-spec spec))
   (with-memoization (gethash (list spec reader-theme-italic-comments reader-theme-fade-commented-code)
                              reader-theme--cache)
-    (let* ((bg (themer-colour-norm (plist-get spec :bg)))
-           (fg (themer-colour-norm (plist-get spec :fg)))
+    (let* ((bg (themer-color-norm (plist-get spec :bg)))
+           (fg (themer-color-norm (plist-get spec :fg)))
            (loud (reader-theme--loud spec bg))
            (avail (cl-remove-if-not (lambda (f) (assq f loud)) reader-theme-families))
            (built (mapcar (pcase-lambda (`(,name . ,shed))
@@ -825,7 +837,7 @@ the resolved colours."
                      (let* ((p (cdr r)) (role (car r))
                             (hex (plist-get p :foreground)))
                        ;; R3/R4 shed failing reading-layer cues to default ink
-                       ;; (already done when the colour failed).
+                       ;; (already done when the color failed).
                        (when (and (eq role 'comment.code) reader-theme-fade-commented-code)
                          (setq hex (plist-get b :faded)))
                        (cons role (list :foreground hex
@@ -864,50 +876,50 @@ the resolved colours."
                                                           :failures (plist-get (plist-get x :checks) :failures))))
                                   built))))))
 
-;;;; Terminal colours
+;;;; Terminal colors
 
 (defconst reader-theme--ansi-hues
   '((red . 27) (green . 145) (yellow . 95) (blue . 255) (magenta . 330) (cyan . 200))
-  "ANSI colour -> OKLCH hue, for a colour the theme has no match for.")
+  "ANSI color -> OKLCH hue, for a color the theme has no match for.")
 
 (defun reader-theme--ansi (tiers)
-  "Alist ANSI-NAME -> (NORMAL . BRIGHT) hex colours for TIERS.
-The colours must look like their names whatever the families' hues.
-Each is the first of the error, added or warning colour (for red, green
+  "Alist ANSI-NAME -> (NORMAL . BRIGHT) hex colors for TIERS.
+The colors must look like their names whatever the families' hues.
+Each is the first of the error, added or warning color (for red, green
 and yellow: the meanings terminals give them) and the loud family
-colours that has its hue name and Lc >= 35 (the loud MUST), else one
-made at the loud colours' mean lightness and chroma.  Bright forms are
+colors that has its hue name and Lc >= 35 (the loud MUST), else one
+made at the loud colors' mean lightness and chroma.  Bright forms are
 0.08 lighter (darker on a light background).  Black and white are
 neutral: on a dark background black is the raised surface and bright
-black dim ink (grey text must stay readable), white is between dim and
+black dim ink (gray text must stay readable), white is between dim and
 default ink and bright white the default; a light background swaps the
 roles."
   (let* ((tg (lambda (k) (plist-get tiers k)))
-         (dark (themer-colour-dark-p (funcall tg :bg)))
+         (dark (themer-color-dark-p (funcall tg :bg)))
          (louds (mapcar #'cdr (funcall tg :loud)))
-         (lc (mapcar #'themer-colour-oklch louds))
+         (lc (mapcar #'themer-color-oklch louds))
          (l (/ (apply #'+ (mapcar #'car lc)) (float (length lc))))
          (c (max 0.08 (/ (apply #'+ (mapcar #'cadr lc)) (float (length lc)))))
          (bright (lambda (hex)
-                   (pcase-let ((`(,hl ,hc ,hh) (themer-colour-oklch hex)))
-                     (themer-colour-from-oklch (+ hl (if dark 0.08 -0.08)) hc hh)))))
+                   (pcase-let ((`(,hl ,hc ,hh) (themer-color-oklch hex)))
+                     (themer-color-from-oklch (+ hl (if dark 0.08 -0.08)) hc hh)))))
     (append
      (cl-loop for (name . hue) in reader-theme--ansi-hues
               for names = (pcase name ('magenta '(purple pink)) (_ (list name)))
               for hex = (or (cl-find-if
                              (lambda (x)
-                               (and x (memq (themer-colour-hue-name x) names)
-                                    (>= (themer-colour-alc x (funcall tg :bg)) 35)))
+                               (and x (memq (themer-color-hue-name x) names)
+                                    (>= (themer-color-alc x (funcall tg :bg)) 35)))
                              (cons (pcase name
                                      ('red (funcall tg :error))
                                      ('green (funcall tg :added))
                                      ('yellow (funcall tg :warning)))
                                    louds))
-                            (themer-colour-from-oklch l c hue))
+                            (themer-color-from-oklch l c hue))
               collect (cons name (cons hex (funcall bright hex))))
      (if dark
          `((black ,(funcall tg :raised) . ,(funcall tg :dim))
-           (white ,(themer-colour-mix (funcall tg :dim) (funcall tg :fg) 0.5) . ,(funcall tg :fg)))
+           (white ,(themer-color-mix (funcall tg :dim) (funcall tg :fg) 0.5) . ,(funcall tg :fg)))
        `((black ,(funcall tg :fg) . ,(funcall tg :dim))
          (white ,(funcall tg :raised) . ,(funcall tg :subtle)))))))
 
@@ -988,7 +1000,7 @@ roles."
          (add (funcall tg :added)) (rem (funcall tg :removed))
          (loud (lambda (f) (or (alist-get f (funcall tg :loud))
                                (alist-get 'callable (funcall tg :loud)))))
-         (mix (lambda (a tt) (themer-colour-mix bg a tt)))
+         (mix (lambda (a tt) (themer-color-mix bg a tt)))
          (r (lambda (role) (reader-theme--attrs derived role)))
          (wave (lambda (c) (list :underline (list :style 'wave :color c))))
          (plain '(:weight normal :slant normal))
@@ -1083,14 +1095,20 @@ roles."
       (reader-theme-module-variable ,@(plist-put (funcall r 'variable.def) :weight 'bold))
       (reader-theme-constant-definition ,@(funcall r 'constant.def))
       ;; Eglot semantic tokens.  Eglot puts its faces in front of the
-      ;; tree-sitter ones, so a coloured eglot face hides the reader's finer
+      ;; tree-sitter ones, so a colored eglot face hides the reader's finer
       ;; distinctions (exits, TODO, escapes, definitions in bold).  Only what
-      ;; tree-sitter can't know is coloured: parameter uses, enum members,
+      ;; tree-sitter can't know is colored: parameter uses, enum members,
       ;; macro uses, namespaces, deprecation.  The rest are left empty, the
-      ;; tree-sitter face showing through.  Rust-analyzer also calls `u32'
-      ;; and `derive' namespaces; `reader-theme--drop-namespace-tokens'
-      ;; takes those off.
-      ,@(when (facep 'eglot-semantic-namespace)
+      ;; tree-sitter face showing through.  Some servers mislabel tokens
+      ;; tree-sitter already placed correctly (rust-analyzer calls `u32' and
+      ;; `derive' namespaces; ty/ruff call decorator names by their referent,
+      ;; a function or class); `reader-theme--drop-semtok-overrides' takes
+      ;; those off.  Gated on `reader-theme-eglot-semantic-tokens', not on
+      ;; whether eglot is loaded: eglot is usually still unloaded (and its
+      ;; faces undefined) when the theme loads, but a theme's face spec for
+      ;; an undefined face is retained and applied once `defface' runs, so
+      ;; gating this on `facep' would silently drop it.
+      ,@(when reader-theme-eglot-semantic-tokens
           `((eglot-semantic-parameter ,@(if (funcall tg :binding) (funcall r 'parameter) plain))
             (eglot-semantic-enumMember ,@(funcall r 'constant.use))
             (eglot-semantic-macro :foreground ,(plist-get (funcall r 'macro.call) :foreground))
@@ -1234,13 +1252,13 @@ roles."
       (org-code ,@(funcall r 'constant.use))
       (org-verbatim ,@(funcall r 'string))
       ;; Heading levels below the first step through the families' loud
-      ;; colours (org-level-N inherit outline-N).
+      ;; colors (org-level-N inherit outline-N).
       ,@(cl-loop for n from 2 to 8
                  for louds = (mapcar #'cdr (funcall tg :loud))
                  collect `(,(intern (format "outline-%d" n))
                            :foreground ,(nth (mod (- n 2) (length louds)) louds)
                            :weight bold))
-      ;; Terminal colours (term and vterm faces inherit these).
+      ;; Terminal colors (term and vterm faces inherit these).
       ,@(cl-loop for (name normal . bright) in (reader-theme--ansi tiers)
                  collect `(,(intern (format "ansi-color-%s" name))
                            :foreground ,normal :background ,normal)
@@ -1282,20 +1300,20 @@ roles."
 ;;;###autoload
 (defmacro reader-theme-deftheme (name doc &rest spec)
   "Define reader theme NAME with docstring DOC from SPEC.
-SPEC is a plist of colours, each a \"#rrggbb\" string or the name of a
+SPEC is a plist of colors, each a \"#rrggbb\" string or the name of a
 palette entry:
   :palette ((NAME \"#rrggbb\") ...)
-                       optional named colours, in order; not evaluated
+                       optional named colors, in order; not evaluated
   :bg :fg              background and default ink
   :syntax :callable :type :value :meta
                        one accent per kind family (:type and :meta may be
                        omitted: their roles fall back as in reduced
                        conformance)
   :binding             optional quiet parameter tint
-  :popout              optional TODO ink (default: an unused fixed colour)
+  :popout              optional TODO ink (default: an unused fixed color)
   :accent              optional UI accent for the chrome (cursor, prompts,
                        matches, headings), never for syntax; default
-                       :popout, else the callable loud colour
+                       :popout, else the callable loud color
   :error :warning :added :removed
                        fixed conventions (defaults derived from :bg)
 A symbol value names a palette entry and is not evaluated; other
@@ -1319,7 +1337,7 @@ That is the :palette list and palette names."
 ;;;; Preview
 
 (defun reader-theme--preview-palette (form)
-  "Alist (NAME . COLOUR) of the :palette of `reader-theme-deftheme' FORM."
+  "Alist (NAME . COLOR) of the :palette of `reader-theme-deftheme' FORM."
   (let* ((spec (and (consp form) (nthcdr 3 form)))
          (pal (and (listp spec) (ignore-errors (plist-get spec :palette))))
          out)
@@ -1618,7 +1636,7 @@ for tree-sitter font-lock functions."
 
 (defun reader-theme--fontify-rust-module (node override start end &rest _)
   "Module face on NODE, a Rust path segment, unless it names a type.
-Capitalised segments are types (`Config::new'), as are primitives
+Capitalized segments are types (`Config::new'), as are primitives
 \(`u32::MAX'); `rust-ts-mode' draws the rest in the constant face.
 OVERRIDE, START and END as usual."
   (let ((case-fold-search nil) (text (treesit-node-text node t)))
@@ -1819,36 +1837,48 @@ OVERRIDE, START and END as usual."
 
 ;;;; Semantic-token fix-up
 ;;
-;; Rust-analyzer calls primitives (`u32', `str') and `derive' namespaces as
-;; well as modules.  Where tree-sitter has drawn a type or an attribute,
-;; the namespace face comes off again.  The fix-up is a font-lock keyword
-;; after eglot's, re-appended (by a buffer-local hook) whenever eglot's
-;; semantic tokens start.
+;; Some servers mislabel tokens tree-sitter has already drawn correctly:
+;; rust-analyzer calls primitives (`u32', `str') and `derive' namespaces as
+;; well as modules; ty and ruff call decorator names by their referent's
+;; kind (a function or class) rather than as decorators.  Where tree-sitter
+;; has drawn a type or a meta face, the wrong eglot face comes off again.
+;; The fix-up is a font-lock keyword after eglot's, re-appended (by a
+;; buffer-local hook) whenever eglot's semantic tokens start.
 
-(defconst reader-theme--not-namespace-faces '(font-lock-type-face reader-theme-meta)
-  "Tree-sitter faces that overrule an `eglot-semantic-namespace' token.")
+(defconst reader-theme--semtok-overrides
+  '((eglot-semantic-namespace font-lock-type-face reader-theme-meta)
+    (eglot-semantic-function reader-theme-meta)
+    (eglot-semantic-method reader-theme-meta)
+    (eglot-semantic-class reader-theme-meta))
+  "Eglot semantic-token faces to drop where tree-sitter has them wrong.
+Each entry is a semtok face and the tree-sitter faces that overrule it.")
 
 (defun reader-theme--installed-p ()
   "Non-nil if the reader rules are in this buffer."
   (and (bound-and-true-p treesit-font-lock-settings)
        (cl-some (lambda (s) (eq (nth 2 s) 'reader-theme)) treesit-font-lock-settings)))
 
-(defun reader-theme--drop-namespace-tokens (beg end &optional object)
-  "Take `eglot-semantic-namespace' off BEG..END of OBJECT where it is mislabelled.
-That is, where the face also has one of `reader-theme--not-namespace-faces'."
+(defun reader-theme--drop-semtok-overrides (beg end &optional object)
+  "Take mislabeled semtok faces off BEG..END of OBJECT.
+Per `reader-theme--semtok-overrides': a semtok face comes off where the
+face list also has one of the tree-sitter faces that overrules it."
   (let ((p beg))
     (while (< p end)
-      (let ((next (next-single-property-change p 'face object end))
-            (face (get-text-property p 'face object)))
-        (when (and (consp face) (memq 'eglot-semantic-namespace face)
-                   (cl-some (lambda (f) (memq f face)) reader-theme--not-namespace-faces))
-          (let ((rest (remq 'eglot-semantic-namespace face)))
-            (put-text-property p next 'face (if (cdr rest) rest (car rest)) object)))
+      (let* ((next (next-single-property-change p 'face object end))
+             (orig (get-text-property p 'face object))
+             (face orig))
+        (when (consp face)
+          (dolist (entry reader-theme--semtok-overrides)
+            (when (and (memq (car entry) face)
+                       (cl-some (lambda (f) (memq f face)) (cdr entry)))
+              (setq face (remq (car entry) face))))
+          (unless (eq face orig)
+            (put-text-property p next 'face (if (cdr face) face (car face)) object)))
         (setq p next)))))
 
 (defun reader-theme--semtok-fixup (limit)
-  "Font-lock matcher: drop mislabelled namespace tokens from point to LIMIT."
-  (reader-theme--drop-namespace-tokens (point) limit)
+  "Font-lock matcher: drop mislabeled semtok tokens from point to LIMIT."
+  (reader-theme--drop-semtok-overrides (point) limit)
   nil)
 
 (defun reader-theme--semtok-order ()
@@ -1870,8 +1900,9 @@ That is, where the face also has one of `reader-theme--not-namespace-faces'."
                 (cons (append (car treesit-font-lock-feature-list) '(reader-theme))
                       (cdr treesit-font-lock-feature-list)))
     (treesit-font-lock-recompute-features)
-    (reader-theme--semtok-order)
-    (add-hook 'eglot-semantic-tokens-mode-hook #'reader-theme--semtok-order nil t)
+    (when reader-theme-eglot-semantic-tokens
+      (reader-theme--semtok-order)
+      (add-hook 'eglot-semantic-tokens-mode-hook #'reader-theme--semtok-order nil t))
     (font-lock-flush)))
 
 (defun reader-theme--uninstall ()
@@ -1946,7 +1977,7 @@ The palette and palette names are kept as written."
   "HEX propertized as a swatch."
   (if hex
       (propertize (format " %s " hex) 'face
-                  `(:background ,hex :foreground ,(if (themer-colour-dark-p hex) "white" "black")))
+                  `(:background ,hex :foreground ,(if (themer-color-dark-p hex) "white" "black")))
     "-"))
 
 (defun reader-theme-report (name derived)
@@ -2026,7 +2057,7 @@ The palette has one entry per line."
 ;;;###autoload
 (defun reader-theme-export (file &optional rules-note name spec)
   "Write the current reader theme to FILE as a standalone theme.
-The faces have their colours baked in, with no dependency on themer.
+The faces have their colors baked in, with no dependency on themer.
 When the spec has a palette, the entries the faces use are bound in a
 `let' and named in the faces, so the export stays readable.
 With RULES-NOTE (interactively, a prefix argument), add a comment on the
@@ -2071,18 +2102,18 @@ default to this buffer's reader theme, or the enabled one."
     (message "Wrote %s" file)))
 
 (defun reader-theme--export-specs (palette specs)
-  "Face SPECS with the colours of PALETTE named.
+  "Face SPECS with the colors of PALETTE named.
 PALETTE is an alist (NAME . HEX).  Return (BINDINGS . SPECS): BINDINGS
 the `let' bindings of the entries used, in palette order, and SPECS with
-each such colour replaced by (\\=, NAME).  The first entry of a colour
+each such color replaced by (\\=, NAME).  The first entry of a color
 wins.  With no palette entry used, return (nil . SPECS)."
-  (let* ((byhex (mapcar (lambda (e) (cons (themer-colour-norm (cdr e)) (car e))) palette))
+  (let* ((byhex (mapcar (lambda (e) (cons (themer-color-norm (cdr e)) (car e))) palette))
          (used nil)
          (walk nil))
     (setq walk (lambda (x)
-                 (cond ((and (stringp x) (themer-colour-hex-p x)
-                             (assoc (themer-colour-norm x) byhex))
-                        (let ((n (cdr (assoc (themer-colour-norm x) byhex))))
+                 (cond ((and (stringp x) (themer-color-hex-p x)
+                             (assoc (themer-color-norm x) byhex))
+                        (let ((n (cdr (assoc (themer-color-norm x) byhex))))
                           (cl-pushnew n used)
                           (list '\, n)))
                        ((consp x) (cons (funcall walk (car x)) (funcall walk (cdr x))))

@@ -1,15 +1,15 @@
 # CLAUDE.md
 
 This repository is primarily **reader-theme**: the **reader** standard for
-colouring source code (`research/`) and the Emacs package that implements
+coloring source code (`research/`) and the Emacs package that implements
 it, with tooling to generate and edit themes on it. It also holds
 **themer**, the generic theme-development library reader-theme is built on
-(live preview, SVG rendering, OKLCH picker, sample buffers, colour maths).
+(live preview, SVG rendering, OKLCH picker, sample buffers, color maths).
 Two packages, one repo.
 
 Dependencies run one way: `reader-theme*` requires `themer-*`, never the
 reverse. themer must load with no reader-theme symbols (tested). Where
-themer needs reader behaviour, add a hook that reader-theme fills
+themer needs reader behavior, add a hook that reader-theme fills
 (`themer-preview-forms`, `themer-samples-setup-function`).
 
 ## Layout
@@ -19,7 +19,7 @@ themer needs reader behaviour, add a hook that reader-theme fills
 | `themer.el` | themer entry point; requires the themer files only |
 | `themer-preview.el` | `themer-preview-mode`: live reload + swatch painting (autothemer, and macros registered in `themer-preview-forms`) |
 | `themer-render.el` | `themer-render`, `themer-render-compare`, headless `themer-batch-render FILE OUT.svg [SETTLE] [LINES]` |
-| `themer-colour.el` | Colour maths: OKLab/OKLCH, CIELAB, APCA, Szafir text-size ΔE, gamut fit, CVD simulation |
+| `themer-color.el` | Color maths: OKLab/OKLCH, CIELAB, APCA, Szafir text-size ΔE, gamut fit, CVD simulation |
 | `themer-samples.el` | Sample buffers: real visited copies of `samples/`, faces via `face-remapping-alist`, eglot; owned by a buffer (the form) |
 | `reader-theme.el` | reader-theme entry point. The standard: `reader-theme-deftheme`, palettes, tier derivation, conformance, face mapping, UI accent, `reader-theme-treesit-mode` rules, export, theme load path |
 | `themer-picker.el` | `themer-picker-adjust`: adjust the hex at point/region in OKLCH, in place |
@@ -27,7 +27,7 @@ themer needs reader behaviour, add a hook that reader-theme fills
 | `samples/` | `sample.EXT` code samples (themer package); discovered by name, modes from `auto-mode-alist` |
 | `examples/` | Reader themes: blush (the main example, `full+cvd`) and four ports (gruvbox, monokai, kanagawa, zenburn) + renders |
 | `tests/themer-test.el` | ERT suite for both packages, including byte-compile-clean, checkdoc-clean and themer-without-reader-theme tests |
-| `research/PATTERNS.md` | The normative standard (MUST/SHOULD). Source of truth for behaviour |
+| `research/PATTERNS.md` | The normative standard (MUST/SHOULD). Source of truth for behavior |
 | `research/patterns/*.yaml` | Machine-readable roles (`roles.yaml`) and pattern sets (`reader.yaml` is current) |
 | `research/00-framework.md` | Vocabulary, hypotheses, and the record of each design revision |
 | `research/harness/` | Python reference implementation and measurements (see its README) |
@@ -35,15 +35,15 @@ themer needs reader behaviour, add a hook that reader-theme fills
 
 ## Source of truth and parity
 
-- Behaviour follows `research/PATTERNS.md` and `research/patterns/reader.yaml`.
+- Behavior follows `research/PATTERNS.md` and `research/patterns/reader.yaml`.
   Change the spec first, then the code, and keep them in sync.
-- The Elisp colour maths and tier derivation must match the Python reference
-  (`research/harness/colour.py`, `mapper.py` mode C) **exactly**. Tests assert
+- The Elisp color maths and tier derivation must match the Python reference
+  (`research/harness/color.py`, `mapper.py` mode C) **exactly**. Tests assert
   this for the example palettes, so a change on one side needs the same
   change on the other.
 - Design priority from user review: **reading at a glance beats finding**.
-  The earlier "landmark" design optimised search metrics and was rejected
-  as unreadable; don't regress toward colouring only landmarks.
+  The earlier "landmark" design optimized search metrics and was rejected
+  as unreadable; don't regress toward coloring only landmarks.
 - Hue assignment is the theme creator's choice. Only red = error
   (diagnostic layer) and green/red = diff (backgrounds) are fixed, and red
   may also be used for syntax.
@@ -75,14 +75,14 @@ commands in `research/harness/README.md`):
 
 ## Elisp conventions
 
-- `lexical-binding: t`, prefix by package and file (`themer-colour-`,
+- `lexical-binding: t`, prefix by package and file (`themer-color-`,
   `themer-samples-`, `reader-theme-`, `reader-theme-form-`; `--` for
   internals), defcustoms in group `themer` or `reader-theme`, Emacs 29.1+.
   Terse docstrings and comments, matching the existing files.
 - **Special variables from other libraries must be declared** (`(defvar
   treesit-font-lock-level)`) before `let`-binding them. Otherwise the
   binding is lexical and silently does nothing.
-- The standard colours level-4 tree-sitter features (calls etc.). Code that
+- The standard colors level-4 tree-sitter features (calls etc.). Code that
   fontifies samples binds `treesit-font-lock-level` to 4 around the mode
   setup **and** `reader-theme--install`, which recomputes features.
 - Every tree-sitter query must compile against the installed grammars; the

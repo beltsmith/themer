@@ -443,8 +443,8 @@
   "fg_limited": false,
   "strings_quiet": "borrowed",
   "beacon_coverage": 0.8571428571428571,
-  "coloured_ink": 0.247788,
-  "coloured_ink_by_family": {
+  "colored_ink": 0.247788,
+  "colored_ink_by_family": {
    "definition": 0.039688,
    "meta": 0.16146100000000002,
    "value": 0.036902,

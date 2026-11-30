@@ -177,7 +177,7 @@ def main():
         L.insert(9 + len(summary) + i, x)
     L.append('## Caveats\n')
     L.append('- `oddball` (comment.todo) has zero measured ink and adjacency (no injections in the corpus), so confusion cost never '
-             'penalises dropping it; its value is beacon value, which C6 does not count. Optimal orders that drop oddball first reflect this.')
+             'penalizes dropping it; its value is beacon value, which C6 does not count. Optimal orders that drop oddball first reflect this.')
     L.append('- Static channel model: lightness counts only for designed differences (faded, lightness variant, popout); default vs '
              'salient Lc targets are not counted. With a real palette some "hue-only" pairs also differ in lightness.')
     L.append('- Ties in `ladder` ranks (hybrid_v1) are broken by YAML order.')

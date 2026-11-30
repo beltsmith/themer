@@ -5,7 +5,7 @@
 
 Writes out/renders/:
   grid_<lang>.html   palettes (rows) × pattern set/mode (columns) for one snippet per language,
-                     plus a "plain" column (default ink only) as the no-colour baseline.
+                     plus a "plain" column (default ink only) as the no-color baseline.
   tasks.html         self-contained timed search tasks (find definitions / exits / literals)
                      across sets (plain / landmark C / reader C / label C; Latin square over 4 snippets per
                      language). Served by server/app.py, results POST to /api/reports (stored in S3);
@@ -42,8 +42,8 @@ SEED = 7
 REQUIRED = {"function.def", "keyword.exit", "string", "comment"}
 
 
-def analyse_file(lang, path):
-    _, _, rows, _ = role_tokens.analyse((lang, 0, path))
+def analyze_file(lang, path):
+    _, _, rows, _ = role_tokens.analyze((lang, 0, path))
     cols = role_tokens.COLS
     return path.read_bytes(), [dict(zip(cols, r)) for r in rows]
 
@@ -79,7 +79,7 @@ def pick_snippets(lang, n=3):
     for f in rng.sample(files, min(60, len(files))):
         path = role_tokens.CORPUS / f["repo"] / f["path"]
         try:
-            src, rows = analyse_file(lang, path)
+            src, rows = analyze_file(lang, path)
         except Exception:
             continue
         nlines = src.count(b"\n") + 1
@@ -294,8 +294,8 @@ function download(){ const a = document.createElement('a');
   a.download = 'task_results.json'; a.click(); }
 async function submit(){ const st = $('#status'); $('#submit').disabled = true; st.textContent = 'Sending…';
   const report = {trials_version: VERSION, started, finished: new Date().toISOString(), results,
-    client: {viewport: [innerWidth, innerHeight], dpr: devicePixelRatio, colour_depth: screen.colorDepth,
-             colour_gamut: matchMedia('(color-gamut: p3)').matches ? 'p3' : 'srgb',
+    client: {viewport: [innerWidth, innerHeight], dpr: devicePixelRatio, color_depth: screen.colorDepth,
+             color_gamut: matchMedia('(color-gamut: p3)').matches ? 'p3' : 'srgb',
              tz: Intl.DateTimeFormat().resolvedOptions().timeZone},
     note: $('#note').value.trim() || null};
   try { const r = await fetch(new URL('/api/reports', location), {method: 'POST',
@@ -306,7 +306,7 @@ async function submit(){ const st = $('#status'); $('#submit').disabled = true; 
     $('#submit').disabled = false; } }
 function show(){
   if (k >= T.length){ $('#ui').innerHTML = SERVED
-      ? '<p>All done.</p><p><label>Anything to add (optional; e.g. display, colour vision, how it felt):<br>'
+      ? '<p>All done.</p><p><label>Anything to add (optional; e.g. display, color vision, how it felt):<br>'
         + '<textarea id=note rows=3 cols=60 maxlength=2000></textarea></label></p>'
         + '<button id=submit>Submit results</button> <button id=dl>Download results</button> <span id=status></span>'
       : '<p>All done.</p><button id=dl>Download results</button>';

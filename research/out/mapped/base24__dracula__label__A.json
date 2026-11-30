@@ -430,8 +430,8 @@
   "fg_limited": false,
   "strings_quiet": "",
   "beacon_coverage": 0.9428571428571428,
-  "coloured_ink": 0.6976269999999999,
-  "coloured_ink_by_family": {
+  "colored_ink": 0.6976269999999999,
+  "colored_ink_by_family": {
    "callable": 0.128068,
    "keyword": 0.07357,
    "type": 0.057694999999999996,

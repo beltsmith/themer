@@ -38,7 +38,7 @@ as a lower bound.
 
 | metric | landmark B | reader B | label B |
 |---|---:|---:|---:|
-| coloured ink (C2 v1) | 0.246 | 0.457 | 0.698 |
+| colored ink (C2 v1) | 0.246 | 0.457 | 0.698 |
 | salience budget (sal.-weighted ink) | 0.079 | 0.119 | 0.163 |
 | C1 ρ (salience vs ink share) | −0.47 | −0.41 | −0.20 |
 | confusion, discounted normal | 0.00204 | 0.00238 | 0.00211 |
@@ -69,7 +69,7 @@ R2 10%, R3 14%, R4 5%, none 15%. Hue families kept (capacity): 5 in 47% of palet
 
 ## 4. Reading-layer success (mode B)
 
-- Recessive: ok on 87% of palettes. On 32% of those, the keywords end up more salient (colour.salience_v2) than
+- Recessive: ok on 87% of palettes. On 32% of those, the keywords end up more salient (color.salience_v2) than
   `keyword.exit` in the same hue.
 - Quiet, among palettes that keep the family and give it quiet roles: type 94% (n 865), callable 82% (n 1237),
   value 97% (n 1372), meta 89% (n 671).
@@ -94,7 +94,7 @@ R2 10%, R3 14%, R4 5%, none 15%. Hue families kept (capacity): 5 in 47% of palet
 1. **CVD makes R0–R2 nearly unreachable.** 76% of palettes, and 3 of 4 creator palettes, fail the loud deutan/protan
    check even after shedding to 3 hues. Options: make `level` normal-vision only and report CVD separately (as
    `level_normal` does now), or add a CVD shed step (e.g. callable → bold only).
-2. **Recessive outshines loud.** The recessive tier says "maximise distinctness from fg". When the family accent is
+2. **Recessive outshines loud.** The recessive tier says "maximize distinctness from fg". When the family accent is
    muted (kanagawa exit salience < fg, zenburn exit C .066), keywords end up more salient than the exits that share
    their hue (32% of successes). Loud-relative rules were tried and rejected because they kill the cue on exactly those
    palettes: C ≤ C_loud (− .03), and salience(recessive) ≤ salience(loud). Proposal: give exits `strong` (bold) under

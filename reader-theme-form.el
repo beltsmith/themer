@@ -10,7 +10,7 @@
 ;;   `reader-theme-new'   open an empty form, or one seeded from a theme
 ;;   `reader-theme-edit'  open the form on a reader theme file
 ;;
-;; The palette comes first: one row per named colour, with its name, hex,
+;; The palette comes first: one row per named color, with its name, hex,
 ;; a swatch on the theme's background, its hue and Lc, and the slots that
 ;; use it.  Each slot then names a palette entry or holds a raw hex, with a
 ;; swatch, a "Pick" button (a menu of the palette entries, a custom hex, or
@@ -19,7 +19,7 @@
 ;; (TypeScript, Python, Rust, C, Go, Emacs Lisp; a checkbox each) are real
 ;; buffers beside the form, `*reader-theme-sample: NAME (LANGUAGE)*',
 ;; showing the derived faces.  Edits re-derive after
-;; `themer-preview-delay' idle seconds, only when a colour changed.  "Apply"
+;; `themer-preview-delay' idle seconds, only when a color changed.  "Apply"
 ;; enables the theme globally until it is toggled off or the form is killed.
 ;;
 ;; Keys: TAB and S-TAB move between fields, C-c C-c saves, C-c C-k cancels,
@@ -31,7 +31,7 @@
 (require 'subr-x)
 (require 'wid-edit)
 (require 'color)
-(require 'themer-colour)
+(require 'themer-color)
 (require 'reader-theme)
 (require 'themer-picker)
 (require 'themer-samples)
@@ -67,14 +67,14 @@
     (:warning "Warning" convention nil "")
     (:added "Added" convention nil "")
     (:removed "Removed" convention nil ""))
-  "Colour fields: (KEY LABEL SECTION REQUIRED NOTE), in spec order.")
+  "Color fields: (KEY LABEL SECTION REQUIRED NOTE), in spec order.")
 
 (defun reader-theme-form--keys ()
-  "The colour keys in spec order."
+  "The color keys in spec order."
   (mapcar #'car reader-theme-form--fields))
 
 (defconst reader-theme-form--custom "Custom hex…"
-  "The Pick menu entry for a colour not in the palette.")
+  "The Pick menu entry for a color not in the palette.")
 
 (defconst reader-theme-form--add "Add to palette…"
   "The Pick menu entry for a new palette entry.")
@@ -196,17 +196,17 @@ Return MODEL updated as read back from the file."
           ((file-regular-p choice) (expand-file-name choice))
           (t (user-error "No reader theme %s" choice)))))
 
-;;;; Colours
+;;;; Colors
 
-(defun reader-theme-form--to-hex (colour)
-  "COLOUR (a name or hex) as \"#rrggbb\", or nil."
-  (cond ((themer-colour-hex-p colour) (downcase colour))
-        ((and (stringp colour) (color-defined-p colour))
-         (apply #'color-rgb-to-hex (append (color-name-to-rgb colour) '(2))))))
+(defun reader-theme-form--to-hex (color)
+  "COLOR (a name or hex) as \"#rrggbb\", or nil."
+  (cond ((themer-color-hex-p color) (downcase color))
+        ((and (stringp color) (color-defined-p color))
+         (apply #'color-rgb-to-hex (append (color-name-to-rgb color) '(2))))))
 
 (defun reader-theme-form--hue (hex)
   "Hue name of HEX, as a string."
-  (symbol-name (themer-colour-hue-name hex)))
+  (symbol-name (themer-color-hue-name hex)))
 
 ;;;; States and the palette (non-interactive)
 
@@ -242,13 +242,13 @@ hex or nil; PROBLEM nil, or a string saying what is wrong with the row."
     (mapcar (pcase-lambda (`(,name ,hex))
               (let* ((ok (reader-theme-form-name-ok name))
                      (dup (and ok (member name seen)))
-                     (hexp (themer-colour-hex-p hex)))
+                     (hexp (themer-color-hex-p hex)))
                 (push name seen)
                 (list (and ok (intern name)) (and hexp (downcase hex))
                       (cond ((string-empty-p name) "needs a name")
                             ((not ok) "not a usable name")
                             (dup "name used twice")
-                            ((not hexp) "not a #rrggbb colour")))))
+                            ((not hexp) "not a #rrggbb color")))))
             palette)))
 
 (defun reader-theme-form-state-palette (state)
@@ -263,7 +263,7 @@ A value is a lower-case hex, a palette name (a symbol), or nil when empty."
     (cl-loop for k in (reader-theme-form--keys)
              for v = (string-trim (or (alist-get k (plist-get state :slots)) ""))
              append (list k (cond ((string-empty-p v) nil)
-                                  ((themer-colour-hex-p v) (downcase v))
+                                  ((themer-color-hex-p v) (downcase v))
                                   ((and (reader-theme-form-name-ok v) (memq (intern v) names))
                                    (intern v))
                                   (t :bad))))))
@@ -300,9 +300,9 @@ A value is a lower-case hex, a palette name (a symbol), or nil when empty."
     (user-error "The palette already has %s" name)))
 
 (defun reader-theme-form-palette-add (state name hex)
-  "A copy of STATE with palette entry NAME, colour HEX, added at the end."
+  "A copy of STATE with palette entry NAME, color HEX, added at the end."
   (reader-theme-form--check-new-name state name)
-  (unless (themer-colour-hex-p hex) (user-error "%S is not a #rrggbb colour" hex))
+  (unless (themer-color-hex-p hex) (user-error "%S is not a #rrggbb color" hex))
   (reader-theme-form--state-put state :palette
                                  (append (plist-get state :palette) (list (list name (downcase hex))))))
 
@@ -380,7 +380,7 @@ still use are kept after the base16 ones."
 
 (defun reader-theme-form--lc (hex bg)
   "APCA Lc of HEX on BG."
-  (themer-colour-alc hex bg))
+  (themer-color-alc hex bg))
 
 (defun reader-theme-form-statuses (derived)
   "Alist KEY -> list of (SEVERITY . TEXT) for DERIVED's spec.
@@ -409,12 +409,12 @@ SEVERITY is `ok', `must' or `should'."
               (funcall add (intern (concat ":" (match-string 1 id))) sev
                        (format "quiet tint: %s"
                                (replace-regexp-in-string
-                                "another quiet colour" "another quiet tint"
+                                "another quiet color" "another quiet tint"
                                 (or (cadr (split-string (plist-get c :detail) ": ")) "none"))))))
            ((string-match "\\`loud-chroma-\\(.+\\)" id)
             (let ((hex (alist-get (intern (match-string 1 id)) loud)))
               (funcall add (intern (concat ":" (match-string 1 id))) sev
-                       (format "chroma %.3f < 0.08" (nth 1 (themer-colour-oklch hex))))))
+                       (format "chroma %.3f < 0.08" (nth 1 (themer-color-oklch hex))))))
            ((string-match "\\`loud-target-\\(.+\\)" id)
             (let ((hex (alist-get (intern (match-string 1 id)) loud)))
               (funcall add (intern (concat ":" (match-string 1 id))) sev
@@ -454,7 +454,7 @@ SEVERITY is `ok', `must' or `should'."
                              (car (alist-get fam reader-theme--fallbacks))))))))
     (unless (alist-get :fg out)
       (funcall add :fg 'ok (format "Lc %.1f" (reader-theme-form--lc fg bg))))
-    (funcall add :bg 'ok (if (themer-colour-dark-p bg) "dark" "light"))
+    (funcall add :bg 'ok (if (themer-color-dark-p bg) "dark" "light"))
     (when (and (plist-get spec :binding) (not (alist-get :binding out)))
       (funcall add :binding 'ok (format "tint %s" (plist-get tiers :binding))))
     (when (and (plist-get spec :accent) (not (alist-get :accent out)))
@@ -539,7 +539,7 @@ Signal a `user-error' if a field can't be saved."
   (let ((vals (reader-theme-form-state-values state))
         (name (plist-get state :name)))
     (cl-loop for (k v) on vals by #'cddr
-             when (eq v :bad) do (user-error "%s is not a #rrggbb colour or palette name" k))
+             when (eq v :bad) do (user-error "%s is not a #rrggbb color or palette name" k))
     (when (string-empty-p name) (user-error "The theme needs a name"))
     (let ((pal (mapcar (lambda (e) (list (car e) (cdr e))) (reader-theme-form-state-palette state))))
       (plist-put (plist-put (plist-put (copy-sequence model) :name (intern name))
@@ -596,7 +596,7 @@ Signal a `user-error' if a field can't be saved."
                           ((and (null h) tiers (memq key '(:error :warning :added :removed :popout :accent)))
                            (plist-get tiers key))))
              (status
-              (cond ((eq v :bad) (propertize "not a #rrggbb colour or palette name" 'face 'error))
+              (cond ((eq v :bad) (propertize "not a #rrggbb color or palette name" 'face 'error))
                     ((eq h :bad) (propertize (format "palette entry %s is not usable" v) 'face 'error))
                     ((and (null v) required) (propertize "required" 'face 'error))
                     ((and (null v) shown) (propertize (format "default %s" shown) 'face 'shadow))
@@ -672,7 +672,7 @@ Signal a `user-error' if a field can't be saved."
         (reader-theme-form--insert-conformance derived)))))
 
 (defun reader-theme-form-refresh (&optional buffer interruptible)
-  "Re-derive the form in BUFFER if a colour changed, and redraw.
+  "Re-derive the form in BUFFER if a color changed, and redraw.
 With INTERRUPTIBLE, input aborts the derivation and reschedules it."
   (let ((buffer (or buffer (current-buffer))))
     (when (buffer-live-p buffer)
@@ -734,7 +734,7 @@ With INTERRUPTIBLE, input aborts the derivation and reschedules it."
   (cond
    ((and on (not reader-theme-form--applied))
     (unless reader-theme-form--derived
-      (user-error "Fix the colours first"))
+      (user-error "Fix the colors first"))
     (setq reader-theme-form--applied
           (list :themes custom-enabled-themes :rules reader-theme-treesit-mode))
     (mapc #'disable-theme custom-enabled-themes)
@@ -774,7 +774,7 @@ With INTERRUPTIBLE, input aborts the derivation and reschedules it."
     w))
 
 (defun reader-theme-form--palette-row (name hex)
-  "Insert a palette row for entry NAME with colour HEX, and return it."
+  "Insert a palette row for entry NAME with color HEX, and return it."
   (let* ((nw (widget-create 'editable-field :size 14 :format "%v" :value name
                             :keymap reader-theme-form-field-map
                             :themer-name name
@@ -831,7 +831,7 @@ The fields show STATE, a form state, if given, else MODEL."
     (widget-insert "\n" (format "  %-11s " "Description"))
     (reader-theme-form--field :doc (plist-get state :doc) 60)
     (widget-insert "\n\n" (propertize "Palette" 'face 'bold)
-                   "  (named colours; a slot takes a name or a hex)\n")
+                   "  (named colors; a slot takes a name or a hex)\n")
     (dolist (e (plist-get state :palette))
       (widget-insert "  ")
       (push (reader-theme-form--palette-row (car e) (cadr e)) reader-theme-form--palette-rows)
@@ -849,7 +849,7 @@ The fields show STATE, a form state, if given, else MODEL."
                                                  ('convention "Conventions"))
                                           'face 'bold)
                          (pcase sec ('cue "  (empty: none / automatic)")
-                                ('ui "  (empty: popout, else callable; never colours syntax)")
+                                ('ui "  (empty: popout, else callable; never colors syntax)")
                                 ('convention "  (empty: derived default)") (_ ""))
                          "\n"))
         (widget-insert (format "  %-11s " (concat label (if required "" "?"))))
@@ -930,7 +930,7 @@ With GOTO, a function, call it afterwards to place point."
 (defun reader-theme-new (&optional seed)
   "Open a form for a new reader theme, seeded from SEED.
 SEED is a reader theme file or a spec plist; interactively, a theme
-chosen by name (empty for a form with only the current colours)."
+chosen by name (empty for a form with only the current colors)."
   (interactive (list (reader-theme-form--read-theme-file "Seed from theme (empty for none): ")))
   (reader-theme-form--open (reader-theme-form--seed-model seed)))
 
@@ -1021,7 +1021,7 @@ FILE defaults to the edited file (renamed with the theme), else
   "Show the full conformance report for the form's theme."
   (interactive)
   (reader-theme-form-refresh)
-  (unless reader-theme-form--derived (user-error "Fix the colours first"))
+  (unless reader-theme-form--derived (user-error "Fix the colors first"))
   (let ((name (reader-theme-form--value :name)) (d reader-theme-form--derived))
     (with-help-window "*reader-theme-check*"
       (with-current-buffer standard-output
@@ -1041,13 +1041,13 @@ FILE defaults to the edited file (renamed with the theme), else
   (widget-setup))
 
 (defun reader-theme-form--read-hex (prompt)
-  "Read a colour with `read-color' and PROMPT, as a lower-case hex."
+  "Read a color with `read-color' and PROMPT, as a lower-case hex."
   (let* ((c (read-color prompt))
          (hex (reader-theme-form--to-hex c)))
-    (or hex (user-error "Unknown colour %s" c))))
+    (or hex (user-error "Unknown color %s" c))))
 
 (defun reader-theme-form-read-pick (prompt palette &optional current)
-  "Read a slot's colour with PROMPT from the Pick menu of PALETTE.
+  "Read a slot's color with PROMPT from the Pick menu of PALETTE.
 PALETTE is an alist (NAME . HEX); CURRENT the field's text, the default.
 Return a palette name (a symbol), a hex typed in, `custom' or `add'."
   (let* ((cands (reader-theme-form-pick-candidates palette))
@@ -1061,12 +1061,12 @@ Return a palette name (a symbol), a hex typed in, `custom' or `add'."
          (choice (string-trim (completing-read prompt table nil nil nil nil
                                                (and current (not (string-empty-p current)) current)))))
     (cond ((assoc choice cands) (cdr (assoc choice cands)))
-          ((themer-colour-hex-p choice) (downcase choice))
-          ((string-empty-p choice) (user-error "No colour chosen"))
-          (t (user-error "%s is not a palette entry or #rrggbb colour" choice)))))
+          ((themer-color-hex-p choice) (downcase choice))
+          ((string-empty-p choice) (user-error "No color chosen"))
+          (t (user-error "%s is not a palette entry or #rrggbb color" choice)))))
 
 (defun reader-theme-form-pick (key)
-  "Choose the colour of slot KEY from a menu of the palette entries.
+  "Choose the color of slot KEY from a menu of the palette entries.
 The menu also has \"Custom hex…\" (`read-color') and \"Add to palette…\"
 \(a new entry, which the slot then names)."
   (interactive (list (intern (completing-read "Field: " (mapcar #'car reader-theme-form--fields)))))
@@ -1080,7 +1080,7 @@ The menu also has \"Custom hex…\" (`read-color') and \"Add to palette…\"
        (reader-theme-form--set key (reader-theme-form--read-hex (format "%s (name or #rrggbb): " label)))
        (reader-theme-form--schedule))
       ('add
-       (let* ((hex (reader-theme-form--read-hex "New palette colour (name or #rrggbb): "))
+       (let* ((hex (reader-theme-form--read-hex "New palette color (name or #rrggbb): "))
               (def (reader-theme-form-suggest-name state hex))
               (name (string-trim (read-string (format "Name for %s (default %s): " hex def) nil nil def))))
          (reader-theme-form--rerender
@@ -1097,9 +1097,9 @@ The menu also has \"Custom hex…\" (`read-color') and \"Add to palette…\"
   (string-trim (widget-value (plist-get row :name))))
 
 (defun reader-theme-form--palette-pick (row)
-  "Pick the colour of palette ROW with `read-color'."
+  "Pick the color of palette ROW with `read-color'."
   (let ((hex (reader-theme-form--read-hex
-              (format "Colour of %s (name or #rrggbb): " (reader-theme-form--row-name row)))))
+              (format "Color of %s (name or #rrggbb): " (reader-theme-form--row-name row)))))
     (widget-value-set (plist-get row :hex) hex)
     (widget-setup)
     (reader-theme-form--schedule)))
@@ -1110,10 +1110,10 @@ The menu also has \"Custom hex…\" (`read-color') and \"Add to palette…\"
     (goto-char (widget-field-start (plist-get row :name)))))
 
 (defun reader-theme-form-palette-add-entry ()
-  "Add a palette entry: read its colour and name."
+  "Add a palette entry: read its color and name."
   (interactive)
   (let* ((state (reader-theme-form--state))
-         (hex (reader-theme-form--read-hex "New palette colour (name or #rrggbb): "))
+         (hex (reader-theme-form--read-hex "New palette color (name or #rrggbb): "))
          (def (reader-theme-form-suggest-name state hex))
          (name (string-trim (read-string (format "Name for %s (default %s): " hex def) nil nil def)))
          (new (reader-theme-form-palette-add state name hex)))
@@ -1176,7 +1176,7 @@ the entry name it again."
   (cl-loop for (key d) in reader-theme-form--base16-defaults
            collect (cons key (if (stringp d) d
                                (car (cl-find-if (lambda (s) (and (string-match-p "\\`base0[89A-F]" (car s))
-                                                                 (eq (themer-colour-hue-name (cdr s)) d)))
+                                                                 (eq (themer-color-hue-name (cdr s)) d)))
                                                 slots))))))
 
 (defun reader-theme-form-import-base16 (&optional file)

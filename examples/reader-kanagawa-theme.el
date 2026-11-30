@@ -1,12 +1,12 @@
 ;;; reader-kanagawa-theme.el --- Kanagawa (base16), on the reader standard. -*- lexical-binding: t; -*-
 
 ;; A reader-standard theme (research/PATTERNS.md); see `reader-theme-deftheme'.
-;; Edit a palette colour and re-evaluate (or use `themer-preview-mode'):
+;; Edit a palette color and re-evaluate (or use `themer-preview-mode'):
 ;; every tier is derived again.
 
-;; :accent colours the chrome (cursor, prompts, matches, headings) and never
+;; :accent colors the chrome (cursor, prompts, matches, headings) and never
 ;; syntax.  Kanagawa's warm accent is its orange, `surimiOrange': the
-;; palette's one warm colour that clears Lc 60 on the background (the gold
+;; palette's one warm color that clears Lc 60 on the background (the gold
 ;; `boatYellow2' reaches only 52).  It shares a hue with :value.
 
 ;;; Code:

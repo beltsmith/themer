@@ -51,8 +51,8 @@ td,th{{border:1px solid #ccc;padding:.2em .5em;vertical-align:top}}
 <nav><a href="/">Home</a><a href="/research/PATTERNS.md">Standard</a><a href="/research/">Research</a><a href="/task">Take the task</a></nav>
 {body}"""
 
-INDEX = """<h1>Reader: a standard for colouring source code</h1>
-<p>Reader colours code for <b>reading at a glance</b>: label quietly, landmark loudly.</p>
+INDEX = """<h1>Reader: a standard for coloring source code</h1>
+<p>Reader colors code for <b>reading at a glance</b>: label quietly, landmark loudly.</p>
 <ul>
 <li><a href="/research/PATTERNS.md">The standard</a> (normative, MUST/SHOULD)</li>
 <li><a href="/research/patterns/reader.yaml">reader.yaml</a> and <a href="/research/patterns/roles.yaml">roles.yaml</a>, machine-readable</li>

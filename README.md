@@ -1,12 +1,12 @@
 # reader-theme
 
-Emacs colour themes on the **reader** standard for colouring source code
+Emacs color themes on the **reader** standard for coloring source code
 ([research/PATTERNS.md](research/PATTERNS.md)), the tools to make and edit
 them, and the research behind the standard.
 
 The repository also holds **themer**, the theme-development library
-reader-theme is built on: live preview, SVG rendering, an OKLCH colour
-picker, code-sample buffers and the colour maths. It doesn't need
+reader-theme is built on: live preview, SVG rendering, an OKLCH color
+picker, code-sample buffers and the color maths. It doesn't need
 reader-theme, and works with any theme, autothemer's included.
 
 ## Installation
@@ -61,14 +61,14 @@ on `custom-theme-load-path`, so until then reader themes don't show up in
 ```
 
 The function is autoloaded; it loads only `reader-theme` (and
-`themer-colour`), which the theme needs anyway, and leaves the form and
+`themer-color`), which the theme needs anyway, and leaves the form and
 the themer tools unloaded. Without a generated autoloads file (a plain
 `:load-path` checkout), declare it first:
 `(autoload 'reader-theme-setup-theme-load-path "reader-theme")`.
 
 ## Reader themes
 
-`reader-theme.el` generates themes on the **reader** standard for colouring
+`reader-theme.el` generates themes on the **reader** standard for coloring
 source code ([research/PATTERNS.md](research/PATTERNS.md), draft 3.2):
 "label quietly, landmark loudly". Hue means the *kind* of token, lightness
 and chroma mean importance, and bold marks landmarks. Keywords take a
@@ -95,7 +95,7 @@ the four conventions. Each slot has:
 
 - an editable field holding a palette name or a raw hex, and a **Pick**
   button (the palette menu, below);
-- a swatch: the colour as a block, and as text on the theme's background;
+- a swatch: the color as a block, and as text on the theme's background;
 - a short status from the conformance result, for example `fails Lc 35
   (Lc 28.4)`, `quiet tint: not distinct from another quiet tint`,
   `CVD-confusable with callable` or `shed at R2: drawn as callable`.
@@ -157,7 +157,7 @@ mode has an installed server in `eglot-server-programs`, the form connects
 eglot in the background, unless your own hooks already did. Eglot paints
 the tokens when they arrive, in front of the font-lock and tree-sitter
 faces, exactly as in your editor: wherever the theme gives an eglot face a
-colour, that colour wins. This is how the theme's eglot faces were found
+color, that color wins. This is how the theme's eglot faces were found
 hiding exits, TODO markers and attributes; see Limitations. The servers
 run for the samples' directory only and are shut down with the form. Set
 `themer-samples-semantic-tokens` to nil to leave eglot alone (your
@@ -195,7 +195,7 @@ after it (`ruby-mode` → Ruby).
 ### Editing
 
 Edits re-derive after `themer-preview-delay` idle seconds, and only when a
-colour changed. Deriving takes about a second; typing during it cancels
+color changed. Deriving takes about a second; typing during it cancels
 and reschedules it. **Apply** enables the theme globally for a live
 preview. Turning it off, or killing the form, restores the themes that
 were enabled before.
@@ -205,7 +205,7 @@ asks which slot each field takes, with defaults from the base16 conventions
 and the slots' hue names), **Revert** and **Check** (the full report). TAB
 and S-TAB move between fields, `C-c C-c` saves and `C-c C-k` cancels.
 `C-c C-a` in a hex field adjusts it with `themer-picker-adjust` (below),
-and the form re-derives as the colour changes.
+and the form re-derives as the color changes.
 
 Save writes `:palette` and the slots' references as they are, so a theme
 file read and saved unchanged is byte-identical. It writes
@@ -240,19 +240,19 @@ anywhere. `(load-theme 'reader-blush)` asks you to confirm the theme as
 usual; `custom-safe-themes` is not touched.
 
 `examples/reader-blush-theme.el` is the example to start from: a theme
-designed on the standard, with nine palette colours, the parameter tint,
+designed on the standard, with nine palette colors, the parameter tint,
 popout and UI accent all set, and conformance at `full+cvd`.
 
 The other four are ports, built from the creator assignments
 in `research/harness/assignments.yaml`: gruvbox, monokai, kanagawa and
 zenburn. Each palette holds the theme's full base16 set under the theme's
-own colour names (kanagawa's `sumiInk1`, `fujiWhite`, `oniViolet`…;
+own color names (kanagawa's `sumiInk1`, `fujiWhite`, `oniViolet`…;
 zenburn's `red+1`, `yellow-1`…), used or not. `examples/renders/` shows
 each of the four on Go, TypeScript and Rust snippets from the research corpus.
 
 ### Palettes
 
-A palette defines each colour once, by name. `:palette` is an ordered
+A palette defines each color once, by name. `:palette` is an ordered
 list of `(NAME "#rrggbb")` entries, with any symbol as a name (except `t`,
 `nil` and keywords). Every slot then takes either a palette name or a hex
 string, so themes without a palette still work:
@@ -265,7 +265,7 @@ string, so themes without a palette still work:
 
 Names are resolved before anything is derived (`reader-theme-resolve`),
 and an unknown name is an error that names the slot. Derivations are
-cached on the resolved colours, so a palette theme and its hex-only twin
+cached on the resolved colors, so a palette theme and its hex-only twin
 share one entry. Editing an entry's hex and re-evaluating (or
 `themer-preview-mode`) re-derives every slot that names it. Unused
 entries are allowed.
@@ -274,14 +274,14 @@ In the form, the **Palette** section comes before the slots. Each entry
 has an editable name and hex, a swatch on the theme's background, its hue
 name and Lc, and the slots that use it, or "(unused)". Its buttons:
 
-- **Pick**: a new colour with `read-color`;
+- **Pick**: a new color with `read-color`;
 - **Rename**: renames the entry and every slot that names it. Typing a
   new name into the name field does the same, once the name is usable and
   no other entry has it;
 - **Delete**: deletes the entry. If slots use it, it asks first, and those
   slots then take its hex.
 
-**Add**, under the entries, reads a colour and a name (default: its hue
+**Add**, under the entries, reads a color and a name (default: its hue
 name). Editing an entry's hex live-updates every slot that names it, the
 tiers, the samples and the conformance checks.
 
@@ -298,11 +298,11 @@ theme with no seed starts with a palette of the current `bg` and `fg`.
 
 ### Spec keys
 
-Every colour key takes a palette name or a `"#rrggbb"` string.
+Every color key takes a palette name or a `"#rrggbb"` string.
 
 | Key | | Used for |
 |---|---|---|
-| `:palette` | optional | `((NAME "#rrggbb") ...)`: named colours for the other keys |
+| `:palette` | optional | `((NAME "#rrggbb") ...)`: named colors for the other keys |
 | `:bg`, `:fg` | required | background, default ink (variables, parameters, fields, operators) |
 | `:syntax` | required | keywords (recessive), exits: `return`, `raise`/`throw`, `break`, `continue`, `yield`, `goto`, Rust `?` (bold) |
 | `:callable` | required | calls and builtins (quiet), function definitions (bold) |
@@ -310,13 +310,13 @@ Every colour key takes a palette name or a `"#rrggbb"` string.
 | `:type` | optional | type uses and modules (quiet), type definitions (bold) |
 | `:meta` | optional | macro calls (quiet), decorators, attributes and preprocessor (loud) |
 | `:binding` | optional | a quiet parameter tint. It never appears loud, so it isn't a sixth family |
-| `:popout` | optional | TODO/FIXME/XXX ink. By default, the first fixed colour whose hue no family uses |
-| `:accent` | optional | the UI accent (below). By default `:popout`, else the callable family's loud colour |
+| `:popout` | optional | TODO/FIXME/XXX ink. By default, the first fixed color whose hue no family uses |
+| `:accent` | optional | the UI accent (below). By default `:popout`, else the callable family's loud color |
 | `:error`, `:warning`, `:added`, `:removed` | optional | diagnostics and diffs. Defaults are a red, a yellow and a green for the background |
 
 UI faces (region, `hl-line`, mode line, completion, diff and diagnostics)
-come from OKLab mixes of `:bg` and `:fg` and the fixed colours.
-Diagnostics are wavy underlines in the error and warning colours.
+come from OKLab mixes of `:bg` and `:fg` and the fixed colors.
+Diagnostics are wavy underlines in the error and warning colors.
 End-of-line diagnostics (`flymake-*-echo-at-eol`) are smaller, in dim or
 diagnostic ink, and italic only with `reader-theme-italic-comments`.
 
@@ -325,39 +325,39 @@ The standard's conventions carry into other packages:
 - **Diffs.** `magit` and `diff-hl` use the same green and red backgrounds
   as `diff-mode`. Magit's current hunk gets `diff-added`'s mix, and the
   other hunks a lighter one.
-- **Org.** `org-todo` is the popout colour, as TODO is in code comments.
-  `org-done` uses the added colour. Metadata (meta lines, drawers,
+- **Org.** `org-todo` is the popout color, as TODO is in code comments.
+  `org-done` uses the added color. Metadata (meta lines, drawers,
   keywords, tags, block delimiters) is dim, like comments. Blocks and
   quotes get a subtle background. `org-code` is a loud value and
   `org-verbatim` a string. Heading level 1 is the accent. Levels 2–8
   (`outline-2`…`outline-8`, which org's levels inherit) step through the
-  families' loud colours.
-- **Completion.** `marginalia` draws function names in the call colour
-  and types in the type colour, as code does.
-- **Editor state.** `dired` flags are error-coloured and marks
-  warning-coloured. Ignored files are dim. Unmatched rainbow delimiters
+  families' loud colors.
+- **Completion.** `marginalia` draws function names in the call color
+  and types in the type color, as code does.
+- **Editor state.** `dired` flags are error-colored and marks
+  warning-colored. Ignored files are dim. Unmatched rainbow delimiters
   are errors. Deprecated `corfu` candidates are struck through.
-- **Terminal colours.** The 16 `ansi-color-*` faces (term and vterm
+- **Terminal colors.** The 16 `ansi-color-*` faces (term and vterm
   inherit them) must look like their names, whatever hues the families
-  use. Each takes the first match from: the error, added or warning colour
-  (for red, green, yellow), then the families' loud colours, choosing one
-  with the right hue name and Lc ≥ 35. Failing that, the colour is made at
-  the loud colours' mean lightness and chroma. Bright forms are 0.08
+  use. Each takes the first match from: the error, added or warning color
+  (for red, green, yellow), then the families' loud colors, choosing one
+  with the right hue name and Lc ≥ 35. Failing that, the color is made at
+  the loud colors' mean lightness and chroma. Bright forms are 0.08
   lighter (darker on a light background). Black, white and their bright
   forms come from the neutral tiers.
 
 Syntax hue isn't spent on things with no kind behind them: rainbow
 delimiter depths, `avy` and `ace-window` hints, and evil-state or magit
-branch colours keep their packages' defaults.
+branch colors keep their packages' defaults.
 
 ### UI accent
 
-`:accent` is one colour for the chrome, never for syntax, so it doesn't
+`:accent` is one color for the chrome, never for syntax, so it doesn't
 count as a family. It draws the cursor, minibuffer and shell prompts, the
 current line number, key bindings (`help-key-binding`, `which-key`,
 `embark`, `marginalia`), the buffer name and LSP status in the mode line,
 the mode-line highlight box, `isearch` (the accent as background, bold,
-in `:bg`-coloured text), the matching paren, completion matches
+in `:bg`-colored text), the matching paren, completion matches
 (`completions-common-part`, `orderless` group 0, `consult`), diff hunk
 headers, and headings in `magit`, `org`, `outline`, `dired` and the
 agenda. Two conformance lines check it (SHOULDs): Lc ≥ 60 on the
@@ -387,7 +387,7 @@ rules SHOULDs. The faces follow that level. reader-blush reaches
 and R1 (kanagawa), and none meets the CVD SHOULDs; these match the
 reference mapper.
 
-`M-x reader-theme-export` writes a standalone `deftheme` with the colours
+`M-x reader-theme-export` writes a standalone `deftheme` with the colors
 baked in and no dependency on reader-theme or themer. If the theme has a palette, the
 entries the faces use are bound in a `let` and the faces name them
 (`` `(default ((t :foreground ,fg :background ,bg))) ``), so the export
@@ -493,7 +493,7 @@ compile against the installed grammar is skipped with a message.
   get the binding tint only from eglot semantic tokens
   (`eglot-semantic-parameter`).
 - Eglot puts its semantic-token faces in front of tree-sitter's, so only
-  what tree-sitter can't know is coloured: parameter uses, enum members,
+  what tree-sitter can't know is colored: parameter uses, enum members,
   macro uses, decorators, namespaces and deprecation. The rest (keywords,
   comments, strings, ...) are left empty so exits, TODO markers, escapes
   and bold definitions show through. Rust-analyzer also calls primitives
@@ -503,7 +503,7 @@ compile against the installed grammar is skipped with a message.
   standard intends, and can be hard to see. Kanagawa's call tint is one
   example. Low-chroma palettes such as zenburn struggle most.
 - Deriving a theme takes about a second. Results are cached per spec, so
-  re-enabling an unchanged theme, or going back to an earlier colour in
+  re-enabling an unchanged theme, or going back to an earlier color in
   the form, is instant.
 
 ## themer
@@ -526,9 +526,9 @@ re-evaluates the buffer and re-enables the theme (after
 or a role binding show up in every window straight away.
 
 For [autothemer](https://github.com/jasonm23/autothemer) themes, it also
-paints each palette and role name with the colour it resolves to, both
+paints each palette and role name with the color it resolves to, both
 where it's defined and wherever a face spec uses it, so you can read the
-role → colour mapping straight off the buffer.
+role → color mapping straight off the buffer.
 Other theme macros can register in `themer-preview-forms`: a macro and a
 function returning its form's palette. In such a form the mode paints each
 hex string and each palette name, where it's defined and where it's used.
@@ -542,7 +542,7 @@ reader-theme registers `reader-theme-deftheme` this way.
 ### `themer-render`, `themer-render-compare`
 
 Render the faces Emacs actually resolved in a buffer (font-lock,
-tree-sitter, eglot semantic tokens, all of it) to an SVG. The colours come
+tree-sitter, eglot semantic tokens, all of it) to an SVG. The colors come
 from the live face pipeline, not a hand-tagged sample, so the image shows
 exactly what the theme does to real code, including the places where one
 layer overrides another.
@@ -596,13 +596,13 @@ a swatch over it update with each key:
 | `l` / `L` | OKLCH lightness down / up |
 | `c` / `C` | chroma down / up |
 | `h` / `H` | hue down / up |
-| `r` | read a new colour (`read-color`) |
+| `r` | read a new color (`read-color`) |
 | `RET` | accept |
 | `C-g`, `q` | revert |
 
 A prefix argument multiplies the step (`C-u l`, `5 H`), and any other key
-accepts and then runs as usual. The colour is held in OKLCH, so its hue
-survives a trip through grey; out-of-gamut values are fitted to sRGB, and
+accepts and then runs as usual. The color is held in OKLCH, so its hue
+survives a trip through gray; out-of-gamut values are fitted to sRGB, and
 the echo area shows the chroma you actually got. An upper-case hex stays
 upper-case. The whole adjustment is one undo step. In a
 `themer-preview-mode` buffer the theme reloads as you adjust.
@@ -617,7 +617,7 @@ upper-case. The whole adjustment is one undo step. In a
 | `themer-render-char-width` | `0.6` | Column width as a fraction of the font size |
 | `themer-render-line-height` | `1.45` | Multiple of the font size |
 | `themer-render-semtok-timeout` | `10` | Seconds to wait for semantic tokens |
-| `themer-render-diff-colour` | `nil` | `nil` uses the `shadow` face |
+| `themer-render-diff-color` | `nil` | `nil` uses the `shadow` face |
 | `themer-render-frame-size` | `(264 . 64)` | Columns and lines of the frame `themer-render-frame-with` makes |
 | `reader-theme-directory` | `themes/` in `user-emacs-directory` | Where new themes are saved, and searched by `reader-theme-edit`. Put on `custom-theme-load-path` |
 | `reader-theme-include-examples` | `t` | Put the package's `examples/` on `custom-theme-load-path` |

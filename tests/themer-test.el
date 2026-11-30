@@ -8,7 +8,7 @@
 ;;                              (ert-run-tests-batch "^themer-"))'
 ;;
 ;; Expected numbers come from the reference implementation in
-;; research/harness: colour.py (coloraide 8.13.1) for the colour maths, and
+;; research/harness: color.py (coloraide 8.13.1) for the color maths, and
 ;; mapper.map_palette(p, "reader", "C", assign=...) for the derivations,
 ;; with the creator assignments of harness/assignments.yaml.
 
@@ -25,10 +25,10 @@
 
 (add-to-list 'load-path themer-test--root)
 ;; Load the sources, so a long-running session tests the current code.
-(dolist (f '("themer-colour" "themer-picker" "themer-samples" "reader-theme" "themer-preview"
+(dolist (f '("themer-color" "themer-picker" "themer-samples" "reader-theme" "themer-preview"
              "reader-theme-form"))
   (load (expand-file-name (concat f ".el") themer-test--root) nil t))
-(themer-colour-clear-caches)
+(themer-color-clear-caches)
 (clrhash reader-theme--cache)
 (setq reader-theme--settings-cache nil)
 
@@ -41,77 +41,77 @@
   (and (= (length got) (length want))
        (cl-every (lambda (g w) (themer-test--near g w tol)) got want)))
 
-;;;; Colour maths (colour.py)
+;;;; Color maths (color.py)
 
-(ert-deftest themer-colour-apca-reference ()
+(ert-deftest themer-color-apca-reference ()
   "APCA reference values from research/notes/03."
-  (should (themer-test--near (themer-colour-apca "#888888" "#ffffff") 63.056 0.001))
-  (should (themer-test--near (themer-colour-apca "#ffffff" "#888888") -68.541 0.001))
-  (should (themer-test--near (themer-colour-apca "#000000" "#aaaaaa") 58.146 0.001))
-  (should (themer-test--near (themer-colour-apca "#aaaaaa" "#000000") -56.241 0.001))
+  (should (themer-test--near (themer-color-apca "#888888" "#ffffff") 63.056 0.001))
+  (should (themer-test--near (themer-color-apca "#ffffff" "#888888") -68.541 0.001))
+  (should (themer-test--near (themer-color-apca "#000000" "#aaaaaa") 58.146 0.001))
+  (should (themer-test--near (themer-color-apca "#aaaaaa" "#000000") -56.241 0.001))
   ;; Tomorrow Night (notes/03 §8)
-  (should (themer-test--near (themer-colour-apca "#c5c8c6" "#1d1f21") -70.9 0.1))
-  (should (themer-test--near (themer-colour-apca "#969896" "#1d1f21") -44.4 0.1)))
+  (should (themer-test--near (themer-color-apca "#c5c8c6" "#1d1f21") -70.9 0.1))
+  (should (themer-test--near (themer-color-apca "#969896" "#1d1f21") -44.4 0.1)))
 
-(ert-deftest themer-colour-conversions ()
+(ert-deftest themer-color-conversions ()
   "OKLCH, CIELAB D65 and hue names against coloraide."
   (pcase-dolist (`(,hex ,oklch ,lab ,name)
                  '(("#cc6666" (0.630832 0.129782 21.43699) (55.3813 40.3419 18.9186) red)
                    ("#81a2be" (0.697531 0.055095 244.291674) (65.1406 -4.5867 -18.0835) blue)
                    ("#fabd2f" (0.832487 0.159484 82.986607) (80.1383 10.036 73.7119) yellow)
-                   ("#282828" (0.276848 0.0 0.0) (16.1144 0.0 0.0) grey)
+                   ("#282828" (0.276848 0.0 0.0) (16.1144 0.0 0.0) gray)
                    ("#d5c4a1" (0.82549 0.050676 85.115846) (79.7274 0.5039 19.7667) yellow)
                    ("#a6e22e" (0.841413 0.204441 127.28622) (83.2822 -42.8744 74.2421) green)
                    ("#f92672" (0.641578 0.240006 7.466578) (54.8081 78.0239 12.2093) pink)))
-    (should (themer-test--near-list (themer-colour-oklch hex) oklch 1e-5))
-    (should (themer-test--near-list (themer-colour-lab hex) lab 1e-3))
-    (should (eq (themer-colour-hue-name hex) name)))
-  (should (equal (themer-colour-srgb-to-hex (themer-colour-hex-to-srgb "#12abef")) "#12abef")))
+    (should (themer-test--near-list (themer-color-oklch hex) oklch 1e-5))
+    (should (themer-test--near-list (themer-color-lab hex) lab 1e-3))
+    (should (eq (themer-color-hue-name hex) name)))
+  (should (equal (themer-color-srgb-to-hex (themer-color-hex-to-srgb "#12abef")) "#12abef")))
 
-(ert-deftest themer-colour-cvd ()
+(ert-deftest themer-color-cvd ()
   "Machado 2009 full-severity simulation, gamut-fitted as coloraide does."
   (pcase-dolist (`(,hex ,deut ,prot)
                  '(("#cc6666" "#968d64" "#7d7865") ("#81a2be" "#8f9bbd" "#97a2bf")
                    ("#fabd2f" "#e5cd37" "#d6be06") ("#a6e22e" "#e6ce42" "#edd200")
                    ("#f92672" "#9b926d" "#656973")))
-    (should (equal (themer-colour-cvd hex 'deutan) deut))
-    (should (equal (themer-colour-cvd hex 'protan) prot)))
+    (should (equal (themer-color-cvd hex 'deutan) deut))
+    (should (equal (themer-color-cvd hex 'protan) prot)))
   ;; notes/03: Tomorrow Night blue/purple collapse under deutan
-  (should (themer-test--near (themer-colour-de-ok (themer-colour-cvd "#81a2be" 'deutan)
-                                                  (themer-colour-cvd "#b294bb" 'deutan))
+  (should (themer-test--near (themer-color-de-ok (themer-color-cvd "#81a2be" 'deutan)
+                                                  (themer-color-cvd "#b294bb" 'deutan))
                              0.017 0.002)))
 
-(ert-deftest themer-colour-differences ()
+(ert-deftest themer-color-differences ()
   "Szafir line model and OKLab differences."
-  (pcase-let ((`(,l ,a ,b) (themer-colour-nd-line 0.5 0.1)))
+  (pcase-let ((`(,l ,a ,b) (themer-color-nd-line 0.5 0.1)))
     (should (themer-test--near l 9.8 0.05))
     (should (themer-test--near a 10.6 0.05))
     (should (themer-test--near b 14.9 0.05)))
-  (should (themer-test--near (themer-colour-de-text "#cc6666" "#81a2be") 3.13806138 1e-6))
-  (should (themer-test--near (themer-colour-de-text "#cc6666" "#81a2be" 0.5) 5.02089821 1e-6))
-  (should (themer-test--near (themer-colour-de-text "#282828" "#d5c4a1" 0.8 0.05) 2.32272270 1e-6))
-  (should (themer-test--near (themer-colour-de-ok "#cc6666" "#81a2be") 0.18657748 1e-6))
-  (should (themer-test--near (themer-colour-de-ok "#969896" "#81a2be") 0.059 0.001))
-  (should (themer-colour-d2 "#81a2be" "#b294bb"))
-  (should-not (themer-colour-d2 "#ff5555" "#ff6e6e")))
+  (should (themer-test--near (themer-color-de-text "#cc6666" "#81a2be") 3.13806138 1e-6))
+  (should (themer-test--near (themer-color-de-text "#cc6666" "#81a2be" 0.5) 5.02089821 1e-6))
+  (should (themer-test--near (themer-color-de-text "#282828" "#d5c4a1" 0.8 0.05) 2.32272270 1e-6))
+  (should (themer-test--near (themer-color-de-ok "#cc6666" "#81a2be") 0.18657748 1e-6))
+  (should (themer-test--near (themer-color-de-ok "#969896" "#81a2be") 0.059 0.001))
+  (should (themer-color-d2 "#81a2be" "#b294bb"))
+  (should-not (themer-color-d2 "#ff5555" "#ff6e6e")))
 
-(ert-deftest themer-colour-gamut-and-derivations ()
+(ert-deftest themer-color-gamut-and-derivations ()
   "Gamut fitting, OKLab mixing and the tier derivations."
-  (should (equal (themer-colour-from-oklch 0.7 0.25 145) "#00bf34"))
-  (should (equal (themer-colour-from-oklch 0.9 0.2 30) "#ffd2ca"))
-  (should (equal (themer-colour-from-oklch 0.5 0.1 250) "#32669a"))
-  (should (equal (themer-colour-from-oklch 0.3 0.3 300) "#3d006f"))
-  (should (equal (themer-colour-mix "#cc6666" "#81a2be" 0.3) "#bb7b81"))
-  (should (equal (themer-colour-mix "#a6e22e" "#f92672" 0.5) "#e0995f"))
-  (pcase-let ((`(,hex ,lc ,fid) (themer-colour-shift-l-to-lc "#cc6666" "#1d1f21" 45)))
+  (should (equal (themer-color-from-oklch 0.7 0.25 145) "#00bf34"))
+  (should (equal (themer-color-from-oklch 0.9 0.2 30) "#ffd2ca"))
+  (should (equal (themer-color-from-oklch 0.5 0.1 250) "#32669a"))
+  (should (equal (themer-color-from-oklch 0.3 0.3 300) "#3d006f"))
+  (should (equal (themer-color-mix "#cc6666" "#81a2be" 0.3) "#bb7b81"))
+  (should (equal (themer-color-mix "#a6e22e" "#f92672" 0.5) "#e0995f"))
+  (pcase-let ((`(,hex ,lc ,fid) (themer-color-shift-l-to-lc "#cc6666" "#1d1f21" 45)))
     (should (equal hex "#e27a79"))
     (should (themer-test--near lc 45.2094 1e-3))
     (should (themer-test--near fid 0.064707 1e-5)))
-  (pcase-let ((`(,hex ,lc ,fid) (themer-colour-shift-l-to-lc "#cc6666" "#1d1f21" 45 0.05)))
+  (pcase-let ((`(,hex ,lc ,fid) (themer-color-shift-l-to-lc "#cc6666" "#1d1f21" 45 0.05)))
     (should (equal hex "#dd7575"))
     (should (themer-test--near lc 42.8212 1e-3))
     (should (<= fid 0.0501)))
-  (pcase-let ((`(,hex ,tt) (themer-colour-fade-to-lc "#c5c8c6" "#1d1f21" 30)))
+  (pcase-let ((`(,hex ,tt) (themer-color-fade-to-lc "#c5c8c6" "#1d1f21" 30)))
     (should (equal hex "#787b7b"))
     (should (themer-test--near tt 0.423933 1e-5))))
 
@@ -166,14 +166,14 @@
                 (R2 "syntax/value: deutan"))))
   "The four creator palettes (base16; bg base00, fg base05; error/added/
 warning from base08/0B/0A) and the reference mapper's results.  Tier
-colours are those of the build at the normal-vision level, which the faces
+colors are those of the build at the normal-vision level, which the faces
 use.  The binding tint is mapper.apply_options's search run on that build.")
 
 (defun themer-test--close (got want)
   "Non-nil if hex GOT is within ΔE_OK 0.02 of WANT (both nil also counts)."
   (if (or (null got) (null want))
       (equal got want)
-    (<= (themer-colour-de-ok got want) 0.02)))
+    (<= (themer-color-de-ok got want) 0.02)))
 
 (defmacro themer-test--defpalette (name)
   "Define a derivation test for palette NAME of `themer-test--palettes'."
@@ -363,22 +363,22 @@ function definition, macro a macro definition.")
               (should (equal (list lang probe kind t) (list lang probe kind (and ok t)))))))))
     (should (> tested 0))))
 
-(ert-deftest reader-theme-ansi-colours ()
-  "Terminal colours look like their names, are readable, and brighten."
+(ert-deftest reader-theme-ansi-colors ()
+  "Terminal colors look like their names, are readable, and brighten."
   (pcase-dolist (`(,name ,spec . ,_) themer-test--palettes)
     (let* ((tiers (plist-get (reader-theme-derive spec) :tiers))
            (bg (plist-get tiers :bg))
            (ansi (reader-theme--ansi tiers)))
       (should (equal (mapcar #'car ansi) '(red green yellow blue magenta cyan black white)))
-      (pcase-dolist (`(,colour ,normal . ,bright) ansi)
-        (unless (memq colour '(black white))
-          (should (equal (list name colour t)
-                         (list name colour (and (memq (themer-colour-hue-name normal)
-                                                      (if (eq colour 'magenta) '(purple pink)
-                                                        (list colour)))
+      (pcase-dolist (`(,color ,normal . ,bright) ansi)
+        (unless (memq color '(black white))
+          (should (equal (list name color t)
+                         (list name color (and (memq (themer-color-hue-name normal)
+                                                      (if (eq color 'magenta) '(purple pink)
+                                                        (list color)))
                                                 t))))
-          (should (>= (themer-colour-alc normal bg) 35))
-          (should (> (themer-colour-alc bright bg) (themer-colour-alc normal bg))))))))
+          (should (>= (themer-color-alc normal bg) 35))
+          (should (> (themer-color-alc bright bg) (themer-color-alc normal bg))))))))
 
 (ert-deftest reader-theme-ui-faces ()
   "Magit diffs, org and outline levels follow the theme's conventions."
@@ -526,7 +526,7 @@ function definition, macro a macro definition.")
     (should (string-match-p "shed at" (funcall text :meta)))))
 
 (ert-deftest reader-theme-form-buffer ()
-  "The form re-derives when a colour changes and redraws the tiers."
+  "The form re-derives when a color changes and redraws the tiers."
   (let ((buf (generate-new-buffer " *themer-test-form*")))
     (unwind-protect
         (with-current-buffer buf
@@ -543,7 +543,7 @@ function definition, macro a macro definition.")
             (should (equal (plist-get (plist-get reader-theme-form--derived :spec) :value) "#83a598"))
             (should (string-search (alist-get 'value (plist-get (plist-get reader-theme-form--derived :tiers) :loud))
                                    (buffer-substring-no-properties reader-theme-form--dynamic (point-max))))
-            ;; Unchanged colours don't re-derive.
+            ;; Unchanged colors don't re-derive.
             (let ((d2 reader-theme-form--derived))
               (reader-theme-form-refresh)
               (should (eq d2 reader-theme-form--derived)))
@@ -562,7 +562,7 @@ function definition, macro a macro definition.")
   "A small spec mixing palette names and a raw hex.")
 
 (ert-deftest reader-theme-palette-resolve ()
-  "Names resolve to their colours, hex strings stay, bad names are errors."
+  "Names resolve to their colors, hex strings stay, bad names are errors."
   (should (equal (reader-theme-resolve themer-test--pal-spec)
                  '(:bg "#282828" :fg "#d5c4a1" :syntax "#fb4934" :callable "#b8bb26"
                    :value "#d3869b" :error "#cc241d")))
@@ -583,7 +583,7 @@ function definition, macro a macro definition.")
   (should-error (reader-theme-resolve '(:palette (("a" "#000000")) :bg "#000000"))))
 
 (ert-deftest reader-theme-palette-derive-cache ()
-  "A palette spec derives as its resolved colours do, from the same cache entry."
+  "A palette spec derives as its resolved colors do, from the same cache entry."
   (let* ((spec (cadr (assq 'gruvbox themer-test--palettes)))
          (named (append '(:palette ((bg "#282828") (fg "#d5c4a1") (red "#fb4934")))
                         (plist-put (plist-put (plist-put (copy-sequence spec) :bg 'bg) :fg 'fg)
@@ -592,7 +592,7 @@ function definition, macro a macro definition.")
     (should (equal (plist-get (reader-theme-derive named) :spec) spec))))
 
 (ert-deftest reader-theme-palette-examples-unchanged ()
-  "The migrated examples resolve to the colours they had, and derive the same faces."
+  "The migrated examples resolve to the colors they had, and derive the same faces."
   (pcase-dolist (`(,name ,file) '((gruvbox "reader-gruvbox") (monokai "reader-monokai")
                                   (kanagawa "reader-kanagawa") (zenburn "reader-zenburn")))
     (let* ((m (reader-theme-form-read-file
@@ -861,7 +861,7 @@ to their tree-sitter modes here."
                          '((:foreground unspecified)))))))))
 
 (ert-deftest reader-theme-eglot-faces ()
-  "Eglot faces are empty where tree-sitter knows better, coloured where it can't."
+  "Eglot faces are empty where tree-sitter knows better, colored where it can't."
   (skip-unless (require 'eglot nil t))
   (let* ((d (reader-theme-derive (cadr (assq 'gruvbox themer-test--palettes))))
          (faces (reader-theme-faces d)))
@@ -881,17 +881,22 @@ to their tree-sitter modes here."
       (should (equal (alist-get (intern (format "rainbow-delimiters-depth-%d-face" (1+ i))) faces)
                      (alist-get 'font-lock-bracket-face faces))))))
 
-(ert-deftest reader-theme-drop-namespace-tokens ()
-  "Namespace tokens stay on modules, come off types and attributes."
+(ert-deftest reader-theme-drop-semtok-overrides ()
+  "Namespace tokens stay on modules, come off types and attributes.
+Function/method/class tokens come off decorator names."
   (let ((s (concat (propertize "std" 'face '(eglot-semantic-namespace reader-theme-module)) " "
                    (propertize "fs" 'face '(eglot-semantic-namespace)) " "
                    (propertize "u32" 'face '(eglot-semantic-namespace font-lock-type-face)) " "
-                   (propertize "derive" 'face '(eglot-semantic-namespace reader-theme-meta)))))
-    (reader-theme--drop-namespace-tokens 0 (length s) s)
-    (should (equal (mapcar (lambda (i) (get-text-property i 'face s)) '(0 4 7 11))
+                   (propertize "derive" 'face '(eglot-semantic-namespace reader-theme-meta)) " "
+                   (propertize "dataclass" 'face '(eglot-semantic-function reader-theme-meta)) " "
+                   (propertize "staticmethod" 'face '(eglot-semantic-method reader-theme-meta)) " "
+                   (propertize "Decorator" 'face '(eglot-semantic-class reader-theme-meta)))))
+    (reader-theme--drop-semtok-overrides 0 (length s) s)
+    (should (equal (mapcar (lambda (i) (get-text-property i 'face s)) '(0 4 7 11 18 28 41))
                    '((eglot-semantic-namespace reader-theme-module)
                      (eglot-semantic-namespace)
-                     font-lock-type-face reader-theme-meta)))))
+                     font-lock-type-face reader-theme-meta
+                     reader-theme-meta reader-theme-meta reader-theme-meta)))))
 
 (ert-deftest themer-samples-semantic-tokens ()
   "The Rust sample buffer gets rust-analyzer's tokens; the server goes with the form."
@@ -1106,7 +1111,7 @@ to their tree-sitter modes here."
   (plist-get (alist-get face (reader-theme-faces derived)) attr))
 
 (ert-deftest reader-theme-accent-default ()
-  "The accent is :accent, else :popout, else the callable loud colour."
+  "The accent is :accent, else :popout, else the callable loud color."
   (let* ((spec themer-test--accent-spec)
          (acc (lambda (s) (plist-get (plist-get (reader-theme-derive s) :tiers) :accent)))
          (no-popout (cl-loop for (k v) on spec by #'cddr unless (eq k :popout) append (list k v))))
@@ -1123,7 +1128,7 @@ to their tree-sitter modes here."
                 (reader-theme-derive (reader-theme-resolve (append spec '(:accent pink))))))))
 
 (ert-deftest reader-theme-accent-faces ()
-  "The accent colours the chrome faces and no syntax face."
+  "The accent colors the chrome faces and no syntax face."
   (let* ((spec (append themer-test--accent-spec '(:accent pink)))
          (d (reader-theme-derive spec))
          (faces (reader-theme-faces d))
@@ -1295,16 +1300,16 @@ to their tree-sitter modes here."
           (themer-picker-adjust)
           (themer-picker-lighter 3)
           (let ((hex (buffer-substring 6 13)))
-            (should (equal hex (upcase (themer-colour-from-oklch (+ 0.630832 0.03) 0.129782 21.43699))))
+            (should (equal hex (upcase (themer-color-from-oklch (+ 0.630832 0.03) 0.129782 21.43699))))
             (should (equal hex (upcase hex))))
           (themer-picker-hue-up 180)
           (themer-picker-revert)
           (should (equal (buffer-string) "(fg \"#CC6666\")"))
           (should-not (overlays-in (point-min) (point-max)))
-          ;; Through grey and back keeps the hue.
+          ;; Through gray and back keeps the hue.
           (themer-picker-adjust)
           (themer-picker-less-chroma 100)
-          (should (equal (buffer-substring 6 13) (upcase (themer-colour-from-oklch 0.630832 0.0 0))))
+          (should (equal (buffer-substring 6 13) (upcase (themer-color-from-oklch 0.630832 0.0 0))))
           (themer-picker-more-chroma 100)
           (themer-picker-darker 1)
           (themer-picker-accept)
@@ -1344,7 +1349,7 @@ to their tree-sitter modes here."
             (themer-picker-darker 5)
             (themer-picker-accept)
             (should (equal (string-trim (widget-value w))
-                           (themer-colour-from-oklch (- 0.630832 0.05) 0.129782 21.43699)))
+                           (themer-color-from-oklch (- 0.630832 0.05) 0.129782 21.43699)))
             (should (> n 0)))
         (themer-picker-revert)))))
 
@@ -1366,7 +1371,7 @@ to their tree-sitter modes here."
     (should (equal out '(0 "t nil")))))
 
 (defconst themer-test--files
-  '("themer.el" "themer-colour.el" "themer-preview.el" "themer-picker.el" "themer-samples.el"
+  '("themer.el" "themer-color.el" "themer-preview.el" "themer-picker.el" "themer-samples.el"
     "reader-theme.el" "reader-theme-form.el")
   "Files held to the no-warnings and checkdoc rules.")
 

@@ -22,7 +22,7 @@ Regenerating `tasks.html` with an unchanged `render.py` and corpus gives the sam
 
 A stored report has the fields the page sends (`trials_version`, `started`, `finished`,
 `results` in the `task_results.json` format, `client` with viewport, device pixel ratio,
-colour depth, gamut and time zone, and an optional free-text `note`), plus `id`, `received`
+color depth, gamut and time zone, and an optional free-text `note`), plus `id`, `received`
 and `user_agent` added by the server. The IP address isn't stored. Keys are
 `$S3_PREFIX<trials_version>/<id>.json`, and the key is always chosen by the server.
 

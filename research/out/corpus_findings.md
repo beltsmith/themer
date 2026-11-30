@@ -47,9 +47,9 @@ Each class counts its binding sites plus the use sites resolved to them by name 
 \*Rust declared = `const`/`static` (ALL_CAPS) plus enum variants (CamelCase). The variants are 0.7%
 of Rust ink and pull the share down.
 
-- **Readonly locals are too common to colour, as predicted.** Where the language has them, they are
+- **Readonly locals are too common to color, as predicted.** Where the language has them, they are
   2.4–8% of ink. That is 3–7× the named constants (0.7–1.2%). In TS, 94% of local-variable tokens
-  are `const`, so a "readonly" colour there would just mean "local variable". Pooled over all 9
+  are `const`, so a "readonly" color there would just mean "local variable". Pooled over all 9
   languages (zeros included): readonly locals 2.0% vs named constants 0.4%.
 - **CAPS is not a reliable sign of a constant.** In Java (98%) and C (90%), declared constants are
   CAPS by convention. Go (5%), TS (12%), JS (21%) and Rust enum variants are not. The other
@@ -57,7 +57,7 @@ of Rust ink and pull the share down.
   header macros, which nvim paints `@constant` by regex anyway. The `@constant` capture is therefore
   mostly "ALL_CAPS by convention". It misses Go/TS constants and catches bash variables.
 - The recoverability of constant.use (0.92) is high **by construction**: the label comes from a CAPS
-  regex in 6 of the queries. It does not show that readers can recognise declared constants from
+  regex in 6 of the queries. It does not show that readers can recognize declared constants from
   their glyphs; the CAPS share above is the better test.
 
 ## H6: identifier use sites stay default
@@ -84,7 +84,7 @@ of Rust ink and pull the share down.
   Exit vs flow separates almost perfectly (balanced accuracy 0.999). The few errors come from the
   top-300 vocabulary proxy: Rust `break`/`continue` are too rare to make the top 300 (Rust exit
   recall 0.91).
-- So colour on exits buys **beacon value only**, not disambiguation. That is cheap: 1.0% of ink and
+- So color on exits buys **beacon value only**, not disambiguation. That is cheap: 1.0% of ink and
   about 1.6 tokens per screen, the rarest keyword role. This is consistent with H2 and the landmark
   `exit` family.
 - **Selector problem in roles.yaml.** `keyword.exit` selects `@keyword.exception` and
@@ -106,7 +106,7 @@ of Rust ink and pull the share down.
   Go 0.91). The remaining weighted pairs are ≥ 0.975.
 - **comment.doc vs comment** is the largest confusion of a frequent role: 26% of doc comments are
   predicted as comment. A separate doc-comment treatment therefore carries information.
-- **Adjacency (skipping punctuation)** of the weighted pairs: field/variable.use 3.5% of neighbour
+- **Adjacency (skipping punctuation)** of the weighted pairs: field/variable.use 3.5% of neighbor
   pairs (`obj.field`), type.use/function.call 1.3% (7.2% in Java), string/string.escape 1.2%,
   constant.use/variable.use 0.16%, parameter/variable.use 0.16%. string/comment, the w=3 pair, is
   only 0.05% (0.15% of lines). With the current weights, field/variable.use (w=1) dominates the

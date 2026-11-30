@@ -1,4 +1,4 @@
-;;; themer-picker.el --- Adjust a hex colour in place, in OKLCH -*- lexical-binding: t; -*-
+;;; themer-picker.el --- Adjust a hex color in place, in OKLCH -*- lexical-binding: t; -*-
 
 ;; Author: beltsmith <me@alexgirdler.com>
 ;; Package-Requires: ((emacs "29.1"))
@@ -10,12 +10,12 @@
 ;; text and a swatch over it updating as you go:
 ;;
 ;;   l / L   lightness down / up        c / C   chroma down / up
-;;   h / H   hue down / up              r       read a new colour
+;;   h / H   hue down / up              r       read a new color
 ;;   RET     accept                     C-g, q  revert
 ;;
 ;; A prefix argument multiplies the step.  Any other key accepts and runs
-;; as usual.  The colour is held in OKLCH, so hue survives a trip through
-;; grey; out-of-gamut values are fitted, and the echo area says so.  The
+;; as usual.  The color is held in OKLCH, so hue survives a trip through
+;; gray; out-of-gamut values are fitted, and the echo area says so.  The
 ;; whole adjustment is one undo step.  It works on any text, including the
 ;; fields of the reader theme form.
 
@@ -23,7 +23,7 @@
 
 (require 'color)
 (require 'thingatpt)
-(require 'themer-colour)
+(require 'themer-color)
 
 (defcustom themer-picker-steps '(0.01 0.005 2.0)
   "Steps of `themer-picker-adjust': OKLCH lightness, chroma and hue (degrees)."
@@ -31,14 +31,14 @@
   :group 'themer)
 
 (defconst themer-picker--regexp "#\\(?:[0-9a-fA-F]\\{6\\}\\|[0-9a-fA-F]\\{3\\}\\)\\b"
-  "A hex colour.")
+  "A hex color.")
 
 (defvar themer-picker--state nil
   "The adjustment in progress, or nil.
 A plist (:start M :end M :lch (L C H) :upcase B :overlay OV :group G).")
 
 (defun themer-picker--bounds ()
-  "Bounds (START . END) of the hex colour in the region or at point, or nil."
+  "Bounds (START . END) of the hex color in the region or at point, or nil."
   (if (use-region-p)
       (let ((text (buffer-substring-no-properties (region-beginning) (region-end))))
         (when (string-match (concat "\\`[ \t]*\\(" themer-picker--regexp "\\)[ \t]*\\'") text)
@@ -48,18 +48,18 @@ A plist (:start M :end M :lch (L C H) :upcase B :overlay OV :group G).")
       (cons (match-beginning 0) (match-end 0)))))
 
 (defun themer-picker--hex ()
-  "The current colour of the adjustment, as written into the buffer."
+  "The current color of the adjustment, as written into the buffer."
   (pcase-let* ((`(,l ,c ,h) (plist-get themer-picker--state :lch))
-               (hex (themer-colour-from-oklch l c h)))
+               (hex (themer-color-from-oklch l c h)))
     (if (plist-get themer-picker--state :upcase) (upcase hex) hex)))
 
 (defun themer-picker--show ()
-  "Write the current colour into the buffer, swatch it and describe it."
+  "Write the current color into the buffer, swatch it and describe it."
   (let* ((s themer-picker--state)
          (start (plist-get s :start))
          (end (plist-get s :end))
          (hex (themer-picker--hex))
-         (got (themer-colour-oklch hex)))
+         (got (themer-color-oklch hex)))
     (with-current-buffer (marker-buffer start)
       (unless (equal hex (buffer-substring-no-properties start end))
         (save-excursion
@@ -69,7 +69,7 @@ A plist (:start M :end M :lch (L C H) :upcase B :overlay OV :group G).")
       (move-overlay (plist-get s :overlay) start end)
       (overlay-put (plist-get s :overlay) 'face
                    `(:background ,hex
-                     :foreground ,(if (themer-colour-dark-p hex) "white" "black"))))
+                     :foreground ,(if (themer-color-dark-p hex) "white" "black"))))
     (pcase-let ((`(,l ,c ,h) (plist-get s :lch)))
       (message "%s %s  L %.3f  C %.3f%s  H %.0f   %s"
                (propertize "    " 'face `(:background ,hex)) hex l c
@@ -119,23 +119,23 @@ A plist (:start M :end M :lch (L C H) :upcase B :overlay OV :group G).")
   (themer-picker--step 2 -1 n))
 
 (defun themer-picker-read ()
-  "Replace the colour with one read by `read-color'."
+  "Replace the color with one read by `read-color'."
   (interactive)
-  (let* ((c (read-color "Colour (name or #rrggbb): "))
-         (hex (cond ((themer-colour-hex-p c) c)
+  (let* ((c (read-color "Color (name or #rrggbb): "))
+         (hex (cond ((themer-color-hex-p c) c)
                     ((color-defined-p c)
                      (apply #'color-rgb-to-hex (append (color-name-to-rgb c) '(2))))
-                    (t (user-error "Unknown colour %s" c)))))
-    (plist-put themer-picker--state :lch (themer-colour-oklch (themer-colour-norm hex)))
+                    (t (user-error "Unknown color %s" c)))))
+    (plist-put themer-picker--state :lch (themer-color-oklch (themer-color-norm hex)))
     (themer-picker--show)))
 
 (defun themer-picker-accept ()
-  "Keep the adjusted colour."
+  "Keep the adjusted color."
   (interactive)
   (themer-picker--finish t))
 
 (defun themer-picker-revert ()
-  "Put the original colour back."
+  "Put the original color back."
   (interactive)
   (themer-picker--finish nil))
 
@@ -160,7 +160,7 @@ A plist (:start M :end M :lch (L C H) :upcase B :overlay OV :group G).")
 (defvar themer-picker--exit nil "The function that ends the transient map.")
 
 (defun themer-picker--finish (keep)
-  "End the adjustment, keeping the colour if KEEP, else restoring the original."
+  "End the adjustment, keeping the color if KEEP, else restoring the original."
   (when-let* ((s themer-picker--state))
     (setq themer-picker--state nil)
     (when themer-picker--exit (funcall (prog1 themer-picker--exit (setq themer-picker--exit nil))))
@@ -174,16 +174,16 @@ A plist (:start M :end M :lch (L C H) :upcase B :overlay OV :group G).")
             (cancel-change-group group))))
       (set-marker (plist-get s :start) nil)
       (set-marker (plist-get s :end) nil)
-      (message "%s" (if keep "Colour kept" "Colour reverted")))))
+      (message "%s" (if keep "Color kept" "Color reverted")))))
 
 ;;;###autoload
 (defun themer-picker-adjust ()
-  "Adjust the hex colour at point or in the region, in OKLCH, in place.
+  "Adjust the hex color at point or in the region, in OKLCH, in place.
 \\<themer-picker-map>
   \\[themer-picker-darker] / \\[themer-picker-lighter]  lightness
   \\[themer-picker-less-chroma] / \\[themer-picker-more-chroma]  chroma
   \\[themer-picker-hue-down] / \\[themer-picker-hue-up]  hue
-  \\[themer-picker-read]      read a colour
+  \\[themer-picker-read]      read a color
   \\[themer-picker-accept]    accept
   \\[themer-picker-revert]    revert
 
@@ -192,7 +192,7 @@ are `themer-picker-steps'."
   (interactive)
   (barf-if-buffer-read-only)
   (themer-picker--finish t)
-  (let* ((b (or (themer-picker--bounds) (user-error "No hex colour at point")))
+  (let* ((b (or (themer-picker--bounds) (user-error "No hex color at point")))
          (text (buffer-substring-no-properties (car b) (cdr b)))
          (start (copy-marker (car b)))
          (end (copy-marker (cdr b) t))
@@ -201,7 +201,7 @@ are `themer-picker-steps'."
     (overlay-put ov 'priority 100)
     (setq themer-picker--state
           (list :start start :end end :overlay ov
-                :lch (themer-colour-oklch (themer-colour-norm text))
+                :lch (themer-color-oklch (themer-color-norm text))
                 :upcase (let ((case-fold-search nil))
                           (and (string-match-p "[A-F]" text) (not (string-match-p "[a-f]" text))))
                 :group (prepare-change-group)))

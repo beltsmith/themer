@@ -8,7 +8,7 @@ Approximations of nvim semantics (see harness/README.md):
   * `#eq?`, `#not-eq?`, `#any-of?`, `#match?` handled natively by py-tree-sitter.
   * `#has-ancestor?`, `#not-has-ancestor?`, `#has-parent?`, `#not-has-parent?`,
     `#contains?` implemented in a predicate callback; unknown predicates pass (true).
-  * `#set! priority N` honoured (default 100); other `#set!`/directives ignored.
+  * `#set! priority N` honored (default 100); other `#set!`/directives ignored.
   * Parsers are built at nvim-treesitter's pinned revisions (build_parsers.py);
     if absent, tree-sitter-language-pack grammars are used and patterns that do
     not compile (grammar drift) are dropped one by one; counts are reported.
